@@ -4,6 +4,8 @@
  *
  * v3에서 분리: 운영용 API 사용량(quota.json)은 admin.html / admin.js 에서만 읽는다.
  *
+ * v5: 상품 영역에서 좌우 스와이프(터치)로 모드 탭(goldbox ↔ best ↔ drops ↔ all)을 전환한다.
+ *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
  *   best    : 🏆 베스트 랭킹 (쿠팡 공식 bestcategories 순위, 카테고리 필터)
@@ -870,8 +872,12 @@
     return (bestIds.indexOf(cat) !== -1 || kwIds.indexOf(cat) !== -1) ? cat : 'all';
   }
 
-  function setMode(mode) {
+  function setMode(mode, opts) {
     if (MODES.indexOf(mode) === -1 || state.mode === mode) return;
+    var o = opts || {};
+    var prevIdx = MODES.indexOf(state.mode);
+    var nextIdx = MODES.indexOf(mode);
+    var dir = o.dir || (nextIdx > prevIdx ? 1 : -1);
     state.mode = mode;
     state.category = 'all';
     syncUrl();
@@ -879,6 +885,238 @@
     renderTabs();
     renderModeInfo();
     applyFilters();
+    settleResults();
+    if (o.animate !== false) playSlideIn(dir);
+    if (o.source === 'swipe') scrollModeTabsIntoView();
+  }
+
+  /* ───────────────────────── v5: 좌우 스와이프 모드 전환 ───────────────────────── */
+
+  var SWIPE_THRESHOLD = 60;      // 이만큼 이상 가로로 끌면 전환 (px)
+  var SWIPE_DIR_RATIO = 1.4;     // |dx| > |dy| * 1.4 여야 가로 스와이프로 인정
+  var SWIPE_AXIS_MIN = 10;       // 방향 잠금 최소 이동 (px)
+  var SWIPE_DRAG_MAX = 26;       // 손가락을 따라 미리 밀려나는 최대 거리 (px)
+  var SWIPE_DRAG_FACTOR = 0.28;  // 손가락 이동 대비 미리보기 이동 비율
+  var SWIPE_CLICK_GUARD_MS = 300;
+  var SWIPE_ANIM_MS = 200;
+
+  var swipe = {
+    active: false,
+    axis: '',
+    startX: 0,
+    startY: 0,
+    suppressClickUntil: 0,
+    settleTimer: 0,
+    animTimer: 0
+  };
+
+  var SWIPE_BLOCKED_SELECTOR = 'input, select, textarea, button, .tabs, #category-tabs, .mode-switch, .search-row, .list-bar, .controls, .seo-foot';
+
+  /** 안쪽 가로 스크롤 영역(카테고리 탭 줄 등)·입력창·컨트롤에서 시작한 터치는 스와이프에서 제외 */
+  function isSwipeBlocked(target) {
+    var node = (target && target.nodeType === 1) ? target : (target && target.parentElement);
+    if (!node || !els.main || !els.main.contains(node)) return true;
+    if (node.closest && node.closest(SWIPE_BLOCKED_SELECTOR)) return true;
+    for (var el = node; el && el !== els.main; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth + 2) {
+        var ox = '';
+        try { ox = window.getComputedStyle(el).overflowX; } catch (e) { /* ignore */ }
+        if (ox === 'auto' || ox === 'scroll') return true;
+      }
+    }
+    return false;
+  }
+
+  function canSwipeStep(dir) {
+    var idx = MODES.indexOf(state.mode);
+    if (idx === -1) return false;
+    var next = idx + dir;
+    return next >= 0 && next < MODES.length;
+  }
+
+  function clearSwipeClasses() {
+    if (!els.results) return;
+    els.results.classList.remove('swipe-snap', 'slide-in-next', 'slide-in-prev', 'edge-bounce-next', 'edge-bounce-prev');
+  }
+
+  /** 끌던 미리보기 변형을 원래대로 되돌린다(전환 실패·취소·세로 스크롤 시). */
+  function settleResults() {
+    if (!els.results) return;
+    window.clearTimeout(swipe.settleTimer);
+    if (els.results.style.transform) {
+      els.results.classList.add('swipe-snap');
+      els.results.style.transform = '';
+      swipe.settleTimer = window.setTimeout(function () {
+        if (els.results && !els.results.style.transform) els.results.classList.remove('swipe-snap');
+      }, 220);
+    } else {
+      els.results.classList.remove('swipe-snap');
+    }
+  }
+
+  function setSwipeDrag(dx) {
+    if (!els.results) return;
+    var dir = dx < 0 ? 1 : -1;
+    var offset;
+    if (canSwipeStep(dir)) {
+      offset = Math.max(-SWIPE_DRAG_MAX, Math.min(SWIPE_DRAG_MAX, dx * SWIPE_DRAG_FACTOR));
+    } else {
+      // 더 갈 탭이 없는 가장자리에서는 살짝만 따라온다(되튕김 느낌)
+      offset = Math.max(-6, Math.min(6, dx * 0.08));
+    }
+    els.results.style.transform = offset ? 'translate3d(' + offset.toFixed(1) + 'px, 0, 0)' : '';
+  }
+
+  /** 새 모드 내용을 방향에 맞춰 살짝 밀려 들어오게 한다(200ms). */
+  function playSlideIn(dir) {
+    if (!els.results) return;
+    window.clearTimeout(swipe.animTimer);
+    window.clearTimeout(swipe.settleTimer);
+    els.results.classList.remove('swipe-snap', 'slide-in-next', 'slide-in-prev', 'edge-bounce-next', 'edge-bounce-prev');
+    void els.results.offsetWidth; // 같은 애니메이션이 연달아 재생되도록 리플로우
+    els.results.classList.add(dir > 0 ? 'slide-in-next' : 'slide-in-prev');
+    swipe.animTimer = window.setTimeout(function () {
+      els.results.classList.remove('slide-in-next', 'slide-in-prev');
+    }, SWIPE_ANIM_MS + 40);
+  }
+
+  /** 가장자리에서 더 밀었을 때의 짧은 되튕김 피드백 */
+  function playEdgeBounce(dir) {
+    if (!els.results) return;
+    window.clearTimeout(swipe.animTimer);
+    window.clearTimeout(swipe.settleTimer);
+    els.results.classList.remove('swipe-snap', 'slide-in-next', 'slide-in-prev', 'edge-bounce-next', 'edge-bounce-prev');
+    void els.results.offsetWidth;
+    els.results.classList.add(dir > 0 ? 'edge-bounce-next' : 'edge-bounce-prev');
+    swipe.animTimer = window.setTimeout(function () {
+      els.results.classList.remove('edge-bounce-next', 'edge-bounce-prev');
+    }, SWIPE_ANIM_MS + 40);
+  }
+
+  /** 스와이프로 모드가 바뀌었을 때, 화면이 많이 내려가 있으면 상단 모드 탭 근처로 부드럽게 정돈 */
+  function scrollModeTabsIntoView() {
+    var tabsEl = $('mode-tabs');
+    if (!tabsEl) return;
+    var header = document.querySelector('.site-header');
+    var headerH = header ? header.getBoundingClientRect().height : 0;
+    var top = tabsEl.getBoundingClientRect().top;
+    if (top >= headerH + 2) return; // 탭이 이미 화면 위쪽에 보이면 그대로 둔다
+    var target = Math.max(0, Math.round(top + (window.pageYOffset || 0) - headerH - 6));
+    try {
+      window.scrollTo({ top: target, behavior: 'smooth' });
+    } catch (e) {
+      window.scrollTo(0, target);
+    }
+  }
+
+  function swipeSwitchMode(dir) {
+    var idx = MODES.indexOf(state.mode);
+    if (idx === -1) return;
+    var next = idx + dir;
+    if (next < 0 || next >= MODES.length) {
+      settleResults();
+      playEdgeBounce(dir);
+      return;
+    }
+    swipe.suppressClickUntil = Date.now() + SWIPE_CLICK_GUARD_MS;
+    setMode(MODES[next], { dir: dir, animate: true, source: 'swipe' });
+  }
+
+  function onSwipeTouchStart(ev) {
+    swipe.active = false;
+    swipe.axis = '';
+    if (!state.loaded || !els.results) return;
+    if (!ev.touches || ev.touches.length !== 1) return;
+    if (isSwipeBlocked(ev.target)) return;
+    var t = ev.touches[0];
+    swipe.active = true;
+    swipe.startX = t.clientX;
+    swipe.startY = t.clientY;
+    els.results.classList.remove('swipe-snap');
+  }
+
+  function onSwipeTouchMove(ev) {
+    if (!swipe.active) return;
+    if (!ev.touches || ev.touches.length !== 1) {
+      swipe.active = false;
+      swipe.axis = '';
+      settleResults();
+      return;
+    }
+    var t = ev.touches[0];
+    var dx = t.clientX - swipe.startX;
+    var dy = t.clientY - swipe.startY;
+    if (!swipe.axis) {
+      if (Math.abs(dx) < SWIPE_AXIS_MIN && Math.abs(dy) < SWIPE_AXIS_MIN) return;
+      // 세로 이동이 더 크면 스크롤로 보고 스와이프를 포기한다
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        swipe.axis = 'y';
+        swipe.active = false;
+        settleResults();
+        return;
+      }
+      swipe.axis = 'x';
+    }
+    if (swipe.axis === 'x') setSwipeDrag(dx);
+  }
+
+  function onSwipeTouchEnd(ev) {
+    if (!swipe.active) {
+      if (swipe.axis === 'y') settleResults();
+      return;
+    }
+    swipe.active = false;
+    var t = (ev.changedTouches && ev.changedTouches.length) ? ev.changedTouches[0] : null;
+    if (!t) {
+      swipe.axis = '';
+      settleResults();
+      return;
+    }
+    var dx = t.clientX - swipe.startX;
+    var dy = t.clientY - swipe.startY;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+      // 스와이프 뒤에 카드 링크가 잘못 눌리지 않게 잠깐 클릭을 막는다
+      swipe.suppressClickUntil = Date.now() + SWIPE_CLICK_GUARD_MS;
+    }
+    if (swipe.axis === '' && Math.abs(dy) >= Math.abs(dx)) {
+      // move 이벤트 없이 끝난 세로 드래그 — 전환하지 않는다
+      swipe.axis = '';
+      settleResults();
+      return;
+    }
+    swipe.axis = '';
+    if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * SWIPE_DIR_RATIO) {
+      swipeSwitchMode(dx < 0 ? 1 : -1); // 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭
+      return;
+    }
+    settleResults();
+  }
+
+  function onSwipeTouchCancel() {
+    swipe.active = false;
+    swipe.axis = '';
+    settleResults();
+  }
+
+  function onSwipeClick(ev) {
+    if (Date.now() >= swipe.suppressClickUntil) return;
+    var target = ev.target;
+    // 스와이프 뒤 따라오는 카드 링크 클릭만 막는다(모드 탭 버튼 등은 바로 누를 수 있게)
+    if (target && target.closest && target.closest('#results a')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  }
+
+  function setupSwipe() {
+    els.main = document.querySelector('main');
+    if (!els.main) return;
+    // passive: true → 세로 스크롤 성능을 막지 않는다(스크롤을 가로채지 않음)
+    els.main.addEventListener('touchstart', onSwipeTouchStart, { passive: true });
+    els.main.addEventListener('touchmove', onSwipeTouchMove, { passive: true });
+    els.main.addEventListener('touchend', onSwipeTouchEnd, { passive: true });
+    els.main.addEventListener('touchcancel', onSwipeTouchCancel, { passive: true });
+    els.main.addEventListener('click', onSwipeClick, true);
   }
 
   function resetFilters() {
@@ -905,7 +1143,8 @@
     var desc = els.empty.querySelector('.empty-desc');
     if (title) title.textContent = '상품 데이터를 불러오지 못했습니다';
     if (desc) {
-      desc.textContent = '상품 데이터를 불러오지 못했습니다. 잠시 후 페이지를 새로고침해 주세요. ('
+      desc.textContent = 'index.html을 파일로 직접 연 경우 브라우저 보안 정책(CORS)으로 데이터를 읽지 못합니다. '
+        + '이 폴더에서 python3 -m http.server 8000 을 실행한 뒤 http://localhost:8000 으로 접속해 주세요. ('
         + (err && err.message ? err.message : 'fetch error') + ')';
     }
     if (els.reset) els.reset.hidden = true;
@@ -934,6 +1173,8 @@
       collectingTitle: $('drops-collecting-title'),
       collectingDesc: $('drops-collecting-desc')
     };
+
+    setupSwipe();
 
     readUrlState();
     els.input.value = state.query;

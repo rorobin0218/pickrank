@@ -1,5 +1,6 @@
 /* 픽랭크 PickRank — 쿠팡 인기상품 랭킹·검색
    v4: 화면 다이어트 — 슬림 헤더 + 바로 검색 + 1줄 정보 칩 + 컴팩트 카드 + 접이식 안내
+   v5: 상품 영역 좌우 스와이프(슬라이드) 모드 전환 애니메이션
    모바일 우선(2열 카드) → 태블릿 3열 → 데스크톱 4~5열 */
 
 :root {
@@ -53,6 +54,7 @@ body {
   line-height: 1.55;
   word-break: keep-all;
   overflow-wrap: anywhere;
+  overflow-x: clip; /* v5: 스와이프 미리보기 변형이 가로 스크롤을 만들지 않게 */
 }
 
 a {
@@ -869,6 +871,59 @@ main {
   border: 1px solid var(--warn-line);
   color: var(--warn-ink);
   font-size: 13px;
+}
+
+/* ───────────── v5: 좌우 스와이프 모드 전환 ───────────── */
+
+#results.swipe-snap {
+  transition: transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+#results.slide-in-next {
+  animation: pickrank-slide-in-next 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+#results.slide-in-prev {
+  animation: pickrank-slide-in-prev 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+#results.edge-bounce-next {
+  animation: pickrank-edge-bounce-next 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+#results.edge-bounce-prev {
+  animation: pickrank-edge-bounce-prev 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes pickrank-slide-in-next {
+  from { opacity: 0.35; transform: translate3d(26px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes pickrank-slide-in-prev {
+  from { opacity: 0.35; transform: translate3d(-26px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes pickrank-edge-bounce-next {
+  0% { transform: translate3d(0, 0, 0); }
+  40% { transform: translate3d(-10px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes pickrank-edge-bounce-prev {
+  0% { transform: translate3d(0, 0, 0); }
+  40% { transform: translate3d(10px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #results.slide-in-next,
+  #results.slide-in-prev,
+  #results.edge-bounce-next,
+  #results.edge-bounce-prev {
+    animation: none !important;
+  }
 }
 
 /* ───────────── 가격 하락 배지 · 스파크라인 ───────────── */
