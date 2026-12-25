@@ -124,18 +124,52 @@
     </div>
 
     <section id="results" aria-label="상품 목록" aria-busy="true" aria-live="off">
-      <div id="product-grid" class="product-grid"></div>
+      <div class="pager-viewport" id="pager-viewport">
+        <div class="pager-track" id="pager-track">
+          <div class="pager-slide is-active" data-mode="goldbox" role="tabpanel" aria-labelledby="mode-tab-goldbox">
+            <div id="product-grid" class="product-grid" data-grid-mode="goldbox"></div>
+            <div id="empty-state" class="empty-state" data-empty-mode="goldbox" hidden>
+              <p class="empty-emoji" aria-hidden="true">🔎</p>
+              <p class="empty-title">조건에 맞는 상품이 없습니다</p>
+              <p class="empty-desc">다른 검색어를 입력하거나, 카테고리를 ‘전체’로 바꿔 보세요.</p>
+              <button type="button" id="reset-filters" class="btn-outline" data-reset-filters>전체 상품 보기</button>
+            </div>
+          </div>
 
-      <aside class="collecting-panel" id="drops-collecting" hidden aria-live="polite">
-        <p class="collecting-title" id="drops-collecting-title">📈 가격 이력 수집 중</p>
-        <p class="collecting-desc" id="drops-collecting-desc"></p>
-      </aside>
+          <div class="pager-slide" data-mode="best" role="tabpanel" aria-labelledby="mode-tab-best">
+            <div class="product-grid" data-grid-mode="best"></div>
+            <div class="empty-state" data-empty-mode="best" hidden>
+              <p class="empty-emoji" aria-hidden="true">🔎</p>
+              <p class="empty-title">조건에 맞는 상품이 없습니다</p>
+              <p class="empty-desc">다른 검색어를 입력하거나, 카테고리를 ‘전체’로 바꿔 보세요.</p>
+              <button type="button" class="btn-outline" data-reset-filters>전체 상품 보기</button>
+            </div>
+          </div>
 
-      <div id="empty-state" class="empty-state" hidden>
-        <p class="empty-emoji" aria-hidden="true">🔎</p>
-        <p class="empty-title">조건에 맞는 상품이 없습니다</p>
-        <p class="empty-desc">다른 검색어를 입력하거나, 카테고리를 ‘전체’로 바꿔 보세요.</p>
-        <button type="button" id="reset-filters" class="btn-outline">전체 상품 보기</button>
+          <div class="pager-slide" data-mode="drops" role="tabpanel" aria-labelledby="mode-tab-drops">
+            <div class="product-grid" data-grid-mode="drops"></div>
+            <aside class="collecting-panel" id="drops-collecting" hidden aria-live="polite">
+              <p class="collecting-title" id="drops-collecting-title">📈 가격 이력 수집 중</p>
+              <p class="collecting-desc" id="drops-collecting-desc"></p>
+            </aside>
+            <div class="empty-state" data-empty-mode="drops" hidden>
+              <p class="empty-emoji" aria-hidden="true">🔎</p>
+              <p class="empty-title">조건에 맞는 상품이 없습니다</p>
+              <p class="empty-desc">다른 검색어를 입력하거나, 카테고리를 ‘전체’로 바꿔 보세요.</p>
+              <button type="button" class="btn-outline" data-reset-filters>전체 상품 보기</button>
+            </div>
+          </div>
+
+          <div class="pager-slide" data-mode="all" role="tabpanel" aria-labelledby="mode-tab-all">
+            <div class="product-grid" data-grid-mode="all"></div>
+            <div class="empty-state" data-empty-mode="all" hidden>
+              <p class="empty-emoji" aria-hidden="true">🔎</p>
+              <p class="empty-title">조건에 맞는 상품이 없습니다</p>
+              <p class="empty-desc">다른 검색어를 입력하거나, 카테고리를 ‘전체’로 바꿔 보세요.</p>
+              <button type="button" class="btn-outline" data-reset-filters>전체 상품 보기</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <noscript>
@@ -235,6 +269,76 @@
     </p>
     <p class="copyright">© 2026 픽랭크 PickRank · 골드박스·베스트 랭킹·가격 하락·통합 검색</p>
   </footer>
+
+  <!-- v6: 앱 설치 안내 (iOS Safari·미지원 브라우저용 바텀시트) -->
+  <div class="install-sheet" id="install-sheet" hidden>
+    <div class="install-sheet-backdrop" data-install-close></div>
+    <div class="install-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="install-sheet-title" aria-describedby="install-sheet-desc">
+      <span class="install-sheet-handle" aria-hidden="true"></span>
+      <h2 class="install-sheet-title" id="install-sheet-title">홈 화면에 픽랭크 추가하기</h2>
+      <p class="install-sheet-desc" id="install-sheet-desc">사파리에서 3단계면 홈 화면에 앱처럼 추가돼요.</p>
+
+      <ol class="install-steps" id="install-steps-ios">
+        <li class="install-step">
+          <span class="install-step-num" aria-hidden="true">1</span>
+          <span class="install-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>
+          <span class="install-step-text">Safari 하단(또는 상단)의 <strong>공유</strong> 버튼 누르기</span>
+        </li>
+        <li class="install-step">
+          <span class="install-step-num" aria-hidden="true">2</span>
+          <span class="install-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <span class="install-step-text">메뉴에서 <strong>홈 화면에 추가</strong> 선택</span>
+        </li>
+        <li class="install-step">
+          <span class="install-step-num" aria-hidden="true">3</span>
+          <span class="install-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg></span>
+          <span class="install-step-text">오른쪽 위 <strong>추가</strong> 누르면 앱처럼 바로 실행!</span>
+        </li>
+      </ol>
+
+      <ol class="install-steps" id="install-steps-android" hidden>
+        <li class="install-step">
+          <span class="install-step-num" aria-hidden="true">1</span>
+          <span class="install-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></span>
+          <span class="install-step-text">브라우저 오른쪽 위 <strong>⋮ 메뉴</strong> 누르기</span>
+        </li>
+        <li class="install-step">
+          <span class="install-step-num" aria-hidden="true">2</span>
+          <span class="install-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <span class="install-step-text"><strong>홈 화면에 추가</strong> 또는 <strong>앱 설치</strong> 선택</span>
+        </li>
+        <li class="install-step">
+          <span class="install-step-num" aria-hidden="true">3</span>
+          <span class="install-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg></span>
+          <span class="install-step-text">오른쪽 위 <strong>추가</strong> 누르면 앱처럼 바로 실행!</span>
+        </li>
+      </ol>
+
+      <ol class="install-steps" id="install-steps-desktop" hidden>
+        <li class="install-step">
+          <span class="install-step-num" aria-hidden="true">1</span>
+          <span class="install-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></span>
+          <span class="install-step-text">주소창 오른쪽의 <strong>설치</strong> 아이콘 누르기</span>
+        </li>
+        <li class="install-step">
+          <span class="install-step-num" aria-hidden="true">2</span>
+          <span class="install-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <span class="install-step-text">메뉴에서 <strong>픽랭크 설치</strong> 선택</span>
+        </li>
+        <li class="install-step">
+          <span class="install-step-num" aria-hidden="true">3</span>
+          <span class="install-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg></span>
+          <span class="install-step-text"><strong>설치</strong>를 누르면 새 창에서 앱처럼 실행!</span>
+        </li>
+      </ol>
+
+      <p class="install-sheet-tip" id="install-sheet-tip" hidden>
+        카카오톡·인스타그램 같은 인앱브라우저라면 오른쪽 아래(또는 위) 메뉴에서 <strong>Safari로 열기</strong> 후 추가해 주세요.
+      </p>
+
+      <button type="button" class="install-sheet-close" id="install-sheet-close">닫기</button>
+    </div>
+  </div>
 
   <script src="app.js" defer></script>
 </body>
