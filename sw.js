@@ -1,11 +1,12 @@
-/* 픽랭크 PickRank 서비스 워커 (v6)
+/* 픽랭크 PickRank 서비스 워커 (v7)
  *  - 정적 셸(index.html, styles.css, app.js, manifest.webmanifest, 아이콘): stale-while-revalidate
  *  - data/products.json: network-first — 온라인이면 항상 최신 가격을 먼저 받고, 오프라인일 때만 캐시 폴백
  *  - admin.html / admin.js / data/quota.json: 절대 캐시하지 않음(요청에 개입하지 않고 그대로 통과)
  *  - v5: 좌우 스와이프 모드 전환용 app.js/styles.css 반영을 위해 캐시 버전 상승
  *  - v6: 1:1 가로 캐러셀(뷰페이저) + iOS 앱 설치 안내 모달 반영을 위해 캐시 버전 상승
+ *  - v7: 찜·인기 검색어 칩·최근 본 상품·역대 최저 배지 반영을 위해 캐시 버전 상승
  */
-var VERSION = 'v6';
+var VERSION = 'v7';
 var SHELL_CACHE = 'pickrank-shell-' + VERSION;
 var DATA_CACHE = 'pickrank-data-' + VERSION;
 

@@ -1634,3 +1634,287 @@ body.sheet-open {
     padding: 12px 24px;
   }
 }
+
+/* ───────────── v7: 찜 · 인기 검색어 칩 · 최근 본 상품 · 역대 최저 배지 ───────────── */
+
+.quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+
+.quick-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-chip {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.quick-chip:hover {
+  border-color: var(--line-strong);
+}
+
+.quick-chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.recent-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px 0;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+
+.recent-label {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.recent-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.recent-track::-webkit-scrollbar {
+  display: none;
+}
+
+.recent-item {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.recent-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.recent-thumb {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--surface-soft);
+  display: block;
+}
+
+.recent-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.recent-name {
+  max-width: 92px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-price {
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.recent-remove {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef1f5;
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.recent-remove:hover {
+  background: #e2e6ec;
+}
+
+/* 찜 필터 칩 (요약 줄) */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.55;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+/* 찜한 상품 가격 하락 알림 — 아주 얇은 1줄 칩 */
+.wish-alert-wrap {
+  padding: 6px 16px 0;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+
+.wish-alert {
+  display: block;
+  width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #f6c9bd;
+  background: #fff5f2;
+  color: var(--accent-dark);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.wish-alert:hover {
+  background: var(--accent-soft);
+}
+
+/* 카드 우상단 하트 토글 */
+.card {
+  position: relative;
+}
+
+.wish-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(16, 24, 40, 0.2);
+  color: #8a94a3;
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.wish-btn:hover {
+  background: #fff;
+  color: var(--accent);
+}
+
+.wish-btn:active {
+  transform: scale(0.92);
+}
+
+.wish-btn[aria-pressed="true"] {
+  color: var(--accent);
+  background: #fff;
+}
+
+.chip-lowest {
+  background: #fff4cc;
+  color: #7a4b00;
+  border: 1px solid #f0d28a;
+}
+
+/* 하락 탭 보완: 가격 하락 / 가격 변동(상승) 소제목 */
+.drops-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.drops-sub-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(127, 137, 153, 0.16);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.drops-up {
+  margin-top: 14px;
+}
+
+.drops-up .drops-sub {
+  color: var(--accent-dark);
+}
+
+@media (min-width: 640px) {
+  .quick-chips,
+  .recent-bar,
+  .wish-alert-wrap {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
