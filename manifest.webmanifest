@@ -1,0 +1,35 @@
+{
+  "id": "/pickrank/",
+  "name": "픽랭크 — 쿠팡 특가·베스트 랭킹",
+  "short_name": "픽랭크",
+  "description": "쿠팡 골드박스 특가, 공식 베스트 랭킹, 가격 하락, 통합 검색을 한곳에서. 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/pickrank/",
+  "scope": "/pickrank/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#e8452c",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

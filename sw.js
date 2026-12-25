@@ -1,0 +1,112 @@
+/* 픽랭크 PickRank 서비스 워커 (v4)
+ *  - 정적 셸(index.html, styles.css, app.js, manifest.webmanifest, 아이콘): stale-while-revalidate
+ *  - data/products.json: network-first — 온라인이면 항상 최신 가격을 먼저 받고, 오프라인일 때만 캐시 폴백
+ *  - admin.html / admin.js / data/quota.json: 절대 캐시하지 않음(요청에 개입하지 않고 그대로 통과)
+ */
+var VERSION = 'v4';
+var SHELL_CACHE = 'pickrank-shell-' + VERSION;
+var DATA_CACHE = 'pickrank-data-' + VERSION;
+
+var SHELL_ASSETS = [
+  './',
+  './index.html',
+  './styles.css',
+  './app.js',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png',
+  './icons/apple-touch-icon.png'
+];
+
+/* 운영자 전용(비공개) 파일 — 캐시 금지 */
+var PRIVATE_RE = /(?:^|\/)(?:admin\.html|admin\.js|quota\.json)$/i;
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then(function (cache) { return cache.addAll(SHELL_ASSETS); })
+      .then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) {
+        return k.indexOf('pickrank-') === 0 && k !== SHELL_CACHE && k !== DATA_CACHE;
+      }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+function offlineResponse() {
+  return new Response('오프라인 상태입니다. 연결을 확인한 뒤 다시 시도해 주세요.', {
+    status: 503,
+    statusText: 'Offline',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+  });
+}
+
+function isShellAsset(url) {
+  return /\.(?:html|css|js|webmanifest)$/.test(url.pathname)
+    || /\/icons\/[^/]+\.png$/i.test(url.pathname);
+}
+
+/* 정적 셸: 캐시를 즉시 주고, 백그라운드에서 최신본으로 갱신(다음 방문에 반영) */
+function staleWhileRevalidate(event, cacheKey) {
+  var req = event.request;
+  var key = cacheKey || req;
+  return caches.open(SHELL_CACHE).then(function (cache) {
+    return cache.match(key, { ignoreSearch: true }).then(function (cached) {
+      var network = fetch(req).then(function (res) {
+        if (res && res.ok && res.type === 'basic') {
+          cache.put(key, res.clone());
+        }
+        return res;
+      }).catch(function () { return null; });
+      if (cached) {
+        event.waitUntil(network);
+        return cached;
+      }
+      return network.then(function (res) { return res || offlineResponse(); });
+    });
+  });
+}
+
+/* 상품 데이터: 네트워크 우선(최신 가격), 실패(오프라인) 시에만 캐시 사용 */
+function networkFirst(event) {
+  var req = event.request;
+  return caches.open(DATA_CACHE).then(function (cache) {
+    return fetch(req).then(function (res) {
+      if (res && res.ok) cache.put('./data/products.json', res.clone());
+      return res;
+    }).catch(function () {
+      return cache.match(req, { ignoreSearch: true }).then(function (cached) {
+        return cached || offlineResponse();
+      });
+    });
+  });
+}
+
+self.addEventListener('fetch', function (event) {
+  var req = event.request;
+  if (req.method !== 'GET') return;
+
+  var url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;            // 쿠팡 이미지·파트너스 링크 등 외부 요청은 그대로 통과
+  if (PRIVATE_RE.test(url.pathname)) return;                  // admin.html · admin.js · quota.json 은 캐시 금지
+
+  if (/\/data\/products\.json$/.test(url.pathname)) {
+    event.respondWith(networkFirst(event));
+    return;
+  }
+  if (req.mode === 'navigate') {
+    event.respondWith(staleWhileRevalidate(event, './index.html'));
+    return;
+  }
+  if (isShellAsset(url)) {
+    event.respondWith(staleWhileRevalidate(event));
+  }
+});

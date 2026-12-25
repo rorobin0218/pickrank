@@ -1,4 +1,4 @@
-/* 픽랭크 PickRank v3 — 정적 프런트엔드 (방문자용 쇼핑 페이지)
+/* 픽랭크 PickRank v4 — 정적 프런트엔드 (방문자용 쇼핑 페이지)
  * data/products.json (골드박스 + 베스트 랭킹 + 키워드 검색 통합 캐시 + price_history)만 읽어
  * 브라우저 안에서 즉시 검색·필터·정렬한다. 방문자 검색은 외부 API를 호출하지 않는다.
  *
@@ -457,11 +457,22 @@
     return state.products.filter(function (p) { return p._price && p._price.series.length >= 2; }).length;
   }
 
+  /** '2026-12-25 13:57' → '12/25 13:57' (헤더 1줄용 짧은 표기) */
+  function shortDateTime(value) {
+    var m = /^\d{4}-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(value || '');
+    return m ? (m[1] + '/' + m[2] + ' ' + m[3] + ':' + m[4]) : (value || '–');
+  }
+
+  /** '2026-12-25' → '12/25' */
+  function shortDate(value) {
+    var m = /^\d{4}-(\d{2})-(\d{2})/.exec(value || '');
+    return m ? (m[1] + '/' + m[2]) : '';
+  }
+
   function updateHeader() {
     var total = state.products.length;
     // 방문자 화면에는 내부 API 사용량을 표시하지 않는다(관리자 대시보드 admin.html 전용).
-    els.statSummary.textContent = '등록 상품 ' + total + '개';
-    els.statUpdated.textContent = '마지막 확인: ' + (state.updatedAt || '–');
+    els.statLine.textContent = total + '개 · ' + shortDateTime(state.updatedAt);
     els.footerUpdated.textContent = state.updatedAt || '–';
   }
 
@@ -483,48 +494,14 @@
     }
   }
 
-  function latestBestCollectedAt() {
-    var latest = '';
-    state.bestCategories.forEach(function (c) {
-      if (c && c.collected_at && c.collected_at > latest) latest = c.collected_at;
-    });
-    return latest;
-  }
-
-  function renderBanner() {
-    var total = state.products.length;
-    var updated = state.updatedAt || '–';
-    if (state.mode === 'goldbox') {
-      var gb = state.goldboxMeta || {};
-      els.bannerTitle.textContent = '⚡ 오늘의 골드박스 특가';
-      els.bannerDesc.textContent = '쿠팡이 매일 오전 7:30(한국시간)에 새로 고치는 골드박스 상품입니다.'
-        + (gb.count ? (' 오늘 수집 ' + gb.count + '개 · ') : ' ')
-        + '수량·가격이 수시로 바뀌니 구매 전 쿠팡 상품 페이지에서 최종 가격을 확인하세요.';
-      els.bannerBadge.textContent = '매일 오전 7:30 업데이트';
-      els.bannerStamp.textContent = '마지막 수집: ' + (gb.collected_at || updated);
-    } else if (state.mode === 'best') {
-      els.bannerTitle.textContent = '🏆 쿠팡 공식 카테고리 베스트 랭킹';
-      els.bannerDesc.textContent = '쿠팡 파트너스 공식 bestcategories 응답의 카테고리별 상위 20개 랭킹입니다. '
-        + '1·2·3위는 금·은·동 배지로 표시하며, 베스트 목록에는 교차 카테고리 상품이 섞일 수 있습니다.';
-      els.bannerBadge.textContent = '공식 랭킹 · 카테고리 ' + state.bestCategories.length + '개';
-      els.bannerStamp.textContent = '마지막 수집: ' + (latestBestCollectedAt() || updated);
-    } else if (state.mode === 'drops') {
-      var comparable = countComparable();
-      var collecting = total - comparable;
-      els.bannerTitle.textContent = '📉 가격 하락 — 직전 기록가보다 내려간 상품';
-      els.bannerDesc.textContent = '매일 기록한 가격 이력을 직전 기록가와 비교해 하락률 순으로 보여 줍니다. '
-        + '비교 가능 ' + comparable + '개 · 하락 ' + countDrops() + '개 · '
-        + '관측 이력이 1개뿐인 ' + collecting + '개 상품은 “가격 이력 수집 중”으로 표시합니다. '
-        + '가격 이력은 ' + (state.priceHistorySince || '오늘') + '부터 모으기 시작했습니다.';
-      els.bannerBadge.textContent = '가격 이력 ' + (state.priceHistorySince || '–') + '부터';
-      els.bannerStamp.textContent = '마지막 확인: ' + updated;
-    } else {
-      els.bannerTitle.textContent = '🔎 전체 상품 통합 검색';
-      els.bannerDesc.textContent = '골드박스 + 베스트 랭킹 + 키워드 상품을 합친 ' + total + '개 로컬 DB에서 즉시 검색합니다. '
-        + '방문자 검색은 쿠팡 API를 호출하지 않습니다.';
-      els.bannerBadge.textContent = '로컬 즉시 검색';
-      els.bannerStamp.textContent = '마지막 확인: ' + updated;
-    }
+  /** 모드별 1줄 정보 칩 (v4: 긴 설명 배너 대신 작은 칩 1개) */
+  function renderModeInfo() {
+    if (!els.infoChip) return;
+    var text = '매일 07:30 갱신';
+    if (state.mode === 'best') text = '교차 카테고리 포함 가능';
+    else if (state.mode === 'drops') text = '가격 이력 ' + (shortDate(state.priceHistorySince) || '오늘') + '부터';
+    else if (state.mode === 'all') text = '골드박스+베스트+키워드';
+    els.infoChip.textContent = text;
   }
 
   function modeTabItems() {
@@ -642,17 +619,6 @@
     thumb.appendChild(ribbon);
   }
 
-  function cardMetaText(p) {
-    var parts = [];
-    if (p._goldbox && state.mode !== 'goldbox') parts.push('골드박스 ' + p._goldbox.rank + '위');
-    if (isBestProduct(p) && state.mode !== 'best') {
-      var b = minBestRankInfo(p);
-      if (b) parts.push(b.label + ' 베스트 ' + b.rank + '위');
-    }
-    if (p._bestHit) parts.push('‘' + p._bestHit.keyword + '’ 검색 ' + p._bestHit.rank + '위');
-    return parts.join(' · ');
-  }
-
   function createCard(p) {
     var card = document.createElement('article');
     card.className = 'card';
@@ -690,6 +656,7 @@
     var body = document.createElement('div');
     body.className = 'card-body';
 
+    /* v4: 카드 안 군더더기는 빼고 — 순위 칩 · 로켓배송 · (하락 모드) 하락 배지만 남긴다 */
     var topline = document.createElement('div');
     topline.className = 'card-topline';
     if (p._goldbox && state.mode !== 'goldbox') topline.appendChild(createChip('chip-goldbox', '⚡ 골드박스'));
@@ -697,9 +664,6 @@
       var rb = relevantBest(p);
       if (rb) topline.appendChild(createChip('chip-best', '🏆 ' + rb.label + ' ' + rb.rank + '위'));
     }
-    if (p._search && p._search.category_label) topline.appendChild(createChip('chip-cat', p._search.category_label));
-    if (p.is_rocket) topline.appendChild(createChip('chip-rocket', '🚀 로켓배송'));
-    if (p.is_free_shipping) topline.appendChild(createChip('chip-free', '무료배송'));
     var change = priceChangeInfo(p);
     if (change && state.mode === 'drops') {
       var dropBadge = document.createElement('span');
@@ -708,7 +672,8 @@
         + Math.abs(change.pct).toFixed(1) + '% ' + (change.direction === 'down' ? '하락' : '상승');
       topline.appendChild(dropBadge);
     }
-    body.appendChild(topline);
+    if (p.is_rocket) topline.appendChild(createChip('chip-rocket', '🚀 로켓배송'));
+    if (topline.childNodes.length) body.appendChild(topline);
 
     var name = document.createElement('h3');
     name.className = 'card-name';
@@ -719,14 +684,6 @@
     nameLink.textContent = p.name || '상품명 없음';
     name.appendChild(nameLink);
     body.appendChild(name);
-
-    var metaText = cardMetaText(p);
-    if (metaText) {
-      var meta = document.createElement('p');
-      meta.className = 'card-keyword';
-      meta.textContent = metaText;
-      body.appendChild(meta);
-    }
 
     var priceRow = document.createElement('div');
     priceRow.className = 'card-price-row';
@@ -763,7 +720,7 @@
     }
 
     var st = p._price;
-    if (state.mode === 'drops' || (st && st.series && st.series.length >= 2)) {
+    if (state.mode === 'drops') {
       body.appendChild(createSparkBlock(st));
     }
 
@@ -825,9 +782,8 @@
     var total = state.products.length;
     var comparable = countComparable();
     var collecting = total - comparable;
-    els.collectingTitle.textContent = '📈 가격 이력 수집 중 — ' + collecting + '개 상품';
-    els.collectingDesc.textContent = '관측 이력이 1개뿐이라 아직 하락 여부를 비교할 수 없습니다. '
-      + '하루 1번씩 가격을 기록해 다음 수집부터 직전 기록가와 비교해 보여 줍니다. (비교 가능 ' + comparable + '개)';
+    els.collectingTitle.textContent = '📈 가격 이력 수집 중 ' + collecting + '개';
+    els.collectingDesc.textContent = '관측 이력이 1개뿐이라 아직 비교할 수 없습니다. 하루 1번 가격을 기록해 다음 수집부터 비교합니다. (비교 가능 ' + comparable + '개)';
   }
 
   function describeResult(count, tokens) {
@@ -849,7 +805,6 @@
 
   function applyFilters() {
     if (!state.loaded) return;
-    var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
 
     var filtered = filterProducts(state.products, {
       mode: state.mode,
@@ -871,11 +826,6 @@
     els.empty.hidden = sorted.length > 0;
     els.count.textContent = describeResult(sorted.length, tokens);
     renderCollectingNote(tokens.length);
-
-    var t1 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    var ms = Math.max(0, t1 - t0);
-    els.speed.hidden = false;
-    els.speed.textContent = ms < 10 ? ms.toFixed(1) + 'ms · 로컬 검색' : Math.round(ms) + 'ms · 로컬 검색';
   }
 
   function syncUrl() {
@@ -927,7 +877,7 @@
     syncUrl();
     renderModeTabs();
     renderTabs();
-    renderBanner();
+    renderModeInfo();
     applyFilters();
   }
 
@@ -977,13 +927,9 @@
       reset: $('reset-filters'),
       rocket: $('rocket-only'),
       sort: $('sort-select'),
-      statSummary: $('stat-summary'),
-      statUpdated: $('stat-updated'),
+      statLine: $('stat-line'),
+      infoChip: $('mode-info-chip'),
       footerUpdated: $('footer-updated'),
-      bannerTitle: $('mode-banner-title'),
-      bannerDesc: $('mode-banner-desc'),
-      bannerBadge: $('mode-update-badge'),
-      bannerStamp: $('mode-update-stamp'),
       collecting: $('drops-collecting'),
       collectingTitle: $('drops-collecting-title'),
       collectingDesc: $('drops-collecting-desc')
@@ -1008,7 +954,7 @@
         state.category = 'all';
         renderModeTabs();
         renderTabs();
-        renderBanner();
+        renderModeInfo();
       }
       syncUrl();
       applyFilters();
@@ -1047,10 +993,48 @@
       updateHeader();
       renderModeTabs();
       renderTabs();
-      renderBanner();
+      renderModeInfo();
       applyFilters();
     }).catch(function (err) {
       showLoadError(err);
+    });
+  }
+
+  /* ───────────────────────── v4: PWA (앱 설치 · 서비스 워커) ───────────────────────── */
+
+  function setupPwa() {
+    // 서비스 워커는 보안 컨텍스트(https / localhost)에서만 등록한다.
+    var secure = (typeof window.isSecureContext === 'boolean') ? window.isSecureContext
+      : (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+    if ('serviceWorker' in navigator && secure) {
+      var register = function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(function () { /* 등록 실패는 조용히 무시 */ });
+      };
+      if (document.readyState === 'complete') register();
+      else window.addEventListener('load', register);
+    }
+
+    // 앱 설치 버튼: 브라우저가 설치를 제안할 때만 조용히 1개 노출(큰 배너 없음)
+    var installBtn = $('install-btn');
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function (ev) {
+      ev.preventDefault();
+      deferred = ev;
+      if (installBtn) installBtn.hidden = false;
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', function () {
+        if (!deferred) { installBtn.hidden = true; return; }
+        deferred.prompt();
+        var choice = deferred.userChoice;
+        deferred = null;
+        installBtn.hidden = true;
+        if (choice && choice.then) choice.then(function () {}, function () {});
+      });
+    }
+    window.addEventListener('appinstalled', function () {
+      deferred = null;
+      if (installBtn) installBtn.hidden = true;
     });
   }
 
@@ -1059,4 +1043,5 @@
   } else {
     init();
   }
+  setupPwa();
 })();
