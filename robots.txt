@@ -1,0 +1,5 @@
+# 픽랭크 PickRank — robots.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://rorobin0218.github.io/pickrank/sitemap.xml
