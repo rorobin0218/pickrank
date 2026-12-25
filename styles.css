@@ -222,6 +222,7 @@ select {
 main {
   max-width: var(--maxw);
   margin: 0 auto;
+  overflow-x: clip; /* v5: 스와이프 슬라이드 중 가로 넘침(scrollWidth) 방지 */
 }
 
 .search-row {
