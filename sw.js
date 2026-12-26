@@ -1,4 +1,4 @@
-/* 픽랭크 PickRank 서비스 워커 (v13)
+/* 픽랭크 PickRank 서비스 워커 (v14)
  *  - 정적 셸(index.html, styles.css, app.js, manifest.webmanifest, 아이콘): stale-while-revalidate
  *  - data/products.json: network-first — 온라인이면 항상 최신 가격을 먼저 받고, 오프라인일 때만 캐시 폴백
  *  - admin.html / admin.js / data/quota.json: 절대 캐시하지 않음(요청에 개입하지 않고 그대로 통과)
@@ -13,8 +13,10 @@
  *  - v12: 베스트 전체 보기 순위 리본 카테고리명 표시·내림 탭 → 변동 탭(내림+오름 합계) 개편 반영을 위해 캐시 버전 올림
  *  - v13: 가격 위치 게이지·가격대 필터·상품 공유(?pid= 딥링크)·찜 요약/전체 비우기·맨 위로 버튼·변동 방향(내림만/오름만) 필터·
  *         최근 검색어·SEO 메타(og:image·twitter·canonical) 반영을 위해 캐시 버전 올림
+ *  - v14: 골드박스 카드 리본의 '위' 제거(⚡ 골드박스 1, 2, … 숫자 순서만)와
+ *         하단 안내의 와우회원 전용·하루 특가·한정 수량·노출 순서 문구 반영을 위해 캐시 버전 올림
  */
-var VERSION = 'v13';
+var VERSION = 'v14';
 var SHELL_CACHE = 'pickrank-shell-' + VERSION;
 var DATA_CACHE = 'pickrank-data-' + VERSION;
 

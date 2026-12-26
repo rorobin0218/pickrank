@@ -40,6 +40,9 @@
  *     (3) 상품 공유 — 카드 🔗 버튼·바텀시트 공유/링크 복사(Web Share API → 클립보드 폴백), ?pid= 딥링크로 시트 자동 열림.
  *     (4) 찜 요약(현재가 합계·내림 개수) + 전체 비우기(확인) · 최근 검색어 저장 · 변동 탭 내림만/오름만 필터.
  *     (5) ↑ 맨 위로 플로팅 버튼 · 자동 갱신 예정 시각(다음 갱신) 안내.
+ * v14: API 추가 호출 0회 — 골드박스 카드 순위 리본 문구 정리.
+ *     골드박스 카드 좌상단 리본을 '⚡ 골드박스 1위' 대신 '⚡ 골드박스 1'처럼 숫자 순서만 표시한다
+ *     (판매 1위처럼 보이지 않게). 베스트 탭의 '식품 1위' 등 순위 리본은 그대로 유지.
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
@@ -1558,7 +1561,8 @@
       ribbon.textContent = medal + ' ' + cat + badge.rank + '위';
     } else if (badge.kind === 'goldbox') {
       ribbon.className = 'rank-ribbon rank-goldbox';
-      ribbon.textContent = '⚡ 골드박스 ' + badge.rank + '위';
+      // v14: 판매 순위처럼 보이지 않게 '위'를 빼고 숫자 순서만 표시한다
+      ribbon.textContent = '⚡ 골드박스 ' + badge.rank;
     } else if (badge.kind === 'best') {
       ribbon.className = 'rank-ribbon rank-best' + catClass;
       ribbon.textContent = '🏆 ' + cat + badge.rank + '위';
