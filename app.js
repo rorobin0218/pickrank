@@ -33,6 +33,13 @@
  *         (특정 베스트 카테고리 칩을 고르면 기존 1위~20위 표시 유지)
  *     (2) 내림 탭 이름을 '🏷️ 변동'으로 변경 — 탭 배지·결과 줄은 가격 내린 상품 + 가격 오른 상품 합계를 보여 주고,
  *         찜 내림 알림 칩 문구·aria-label도 '변동 탭'으로 통일. ?mode=drops URL과 내부 변수명은 그대로 유지.
+ * v13: API 추가 호출 0회 — 벤치마킹(다나와·에누리·CamelCamelCamel·Keepa·네이버 쇼핑) 반영.
+ *     (1) 가격 위치 게이지 — 일별 관측 2점 이상(옵션 변동 의심 제외) 상품의 바텀시트에
+ *         '역대 최저 ──●── 역대 최고' 바 + 평균가 대비 저렴/높음 표시, 카드에는 범위가 있는 상품만 간단형.
+ *     (2) 가격대 필터 칩(1만원 이하 / 1~3만원 / 3~5만원 / 5만원 이상) — 모든 탭에 적용, ?price= URL 지원.
+ *     (3) 상품 공유 — 카드 🔗 버튼·바텀시트 공유/링크 복사(Web Share API → 클립보드 폴백), ?pid= 딥링크로 시트 자동 열림.
+ *     (4) 찜 요약(현재가 합계·내림 개수) + 전체 비우기(확인) · 최근 검색어 저장 · 변동 탭 내림만/오름만 필터.
+ *     (5) ↑ 맨 위로 플로팅 버튼 · 자동 갱신 예정 시각(다음 갱신) 안내.
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
@@ -55,6 +62,19 @@
   var RECENT_MAX = 10;
   /* v7: 검색창 아래 인기 검색어 칩 후보 — 데이터에서 결과가 1개 이상 있는 키워드만 실제로 표시한다 */
   var QUICK_KEYWORDS = ['물티슈', '핫팩', '삼다수', '가습기', '유아 장갑', '종합비타민', '에어프라이어', '청소기'];
+  /* v13 */
+  var QUERIES_KEY = 'pickrank_recent_queries_v1';
+  var RECENT_QUERIES_MAX = 6;
+  /* v13: 가격대 필터 구간 — 겹침·빈틈 없이 전체 가격을 나눈다 (1만원 이하 / 1~3만원 / 3~5만원 / 5만원 이상) */
+  var PRICE_RANGES = [
+    { id: 'all', label: '가격대 전체' },
+    { id: 'under10k', label: '1만원 이하' },
+    { id: '10k_30k', label: '1~3만원' },
+    { id: '30k_50k', label: '3~5만원' },
+    { id: 'over50k', label: '5만원 이상' }
+  ];
+  /* v13: 자동 갱신 시각 (한국시간) — 스케줄러(07:40·12:30·18:30·22:30)와 동일 */
+  var UPDATE_SLOTS = [[7, 40], [12, 30], [18, 30], [22, 30]];
   /* v12: 베스트 전체 보기 순위 리본용 짧은 카테고리명 — 390px 카드 폭에서 이미지 가림 없이 한 줄 유지 */
   var BEST_CATEGORY_SHORT = {
     '식품': '식품',
@@ -111,6 +131,95 @@
     var n = Math.round(Number(value));
     if (!isFinite(n) || n <= 0) return '가격 정보 없음';
     return String(n).replace(/\B(?=(?:\d{3})+(?!\d))/g, ',') + '원';
+  }
+
+  /* v13: 가격대 필터·게이지·갱신 시각 헬퍼 */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function formatPct(value) {
+    var v = Math.abs(Number(value) || 0);
+    return String(Math.round(v * 10) / 10);
+  }
+
+  /** 평균가 대비 문구 — 양수면 현재가가 평균보다 저렴 */
+  function avgDiffText(diffPct) {
+    var v = Number(diffPct) || 0;
+    if (Math.abs(v) < 0.05) return '평균가와 같아요';
+    return '평균가 대비 ' + formatPct(v) + '% ' + (v > 0 ? '저렴' : '높음');
+  }
+
+  function priceRangeOf(id) {
+    for (var i = 0; i < PRICE_RANGES.length; i++) {
+      if (PRICE_RANGES[i].id === id) return PRICE_RANGES[i];
+    }
+    return PRICE_RANGES[0];
+  }
+
+  function matchesPriceRange(p, id) {
+    if (!id || id === 'all') return true;
+    if (!p || p.price === null || p.price === undefined) return false;
+    var v = Number(p.price);
+    if (!isFinite(v) || v <= 0) return false;
+    if (id === 'under10k') return v <= 10000;
+    if (id === '10k_30k') return v > 10000 && v <= 30000;
+    if (id === '30k_50k') return v > 30000 && v < 50000;
+    if (id === 'over50k') return v >= 50000;
+    return true;
+  }
+
+  /** v13: 자동 갱신 예정 시각 — 지금(한국시간) 기준 다음 슬롯 'HH:MM' */
+  function nextUpdateSlotText(nowValue) {
+    var base = (nowValue === undefined || nowValue === null) ? Date.now() : Number(nowValue);
+    if (!isFinite(base)) base = Date.now();
+    var k = new Date(base + 9 * 3600 * 1000);
+    var mins = k.getUTCHours() * 60 + k.getUTCMinutes();
+    for (var i = 0; i < UPDATE_SLOTS.length; i++) {
+      var t = UPDATE_SLOTS[i][0] * 60 + UPDATE_SLOTS[i][1];
+      if (t > mins) return pad2(UPDATE_SLOTS[i][0]) + ':' + pad2(UPDATE_SLOTS[i][1]);
+    }
+    return pad2(UPDATE_SLOTS[0][0]) + ':' + pad2(UPDATE_SLOTS[0][1]);
+  }
+
+  /** v13: 가격 위치 게이지 계산 — 일별 관측 2점 이상 + 옵션 변동 의심 제외.
+   *  관측값만 사용(지어낸 과거 없음). posPct 0=역대 최저, 100=역대 최고.
+   *  avgDiffPct 양수=현재가가 평균보다 저렴, 음수=평균보다 높음. */
+  function pricePosition(p) {
+    if (!p) return null;
+    if (isLikelyOptionShift(p)) return null;
+    var cur = (p.price !== null && p.price !== undefined) ? Number(p.price) : 0;
+    if (!isFinite(cur) || cur <= 0) return null;
+    var hist = normalizePriceHistory(p.price_history);
+    var series = hist.map(function (h) { return h.p; });
+    if (series.length === 0) series = [cur];
+    else if (series[series.length - 1] !== cur) series.push(cur);
+    var prevObs = (p.prev_price !== null && p.prev_price !== undefined && p.prev_price !== '')
+      ? toNumber(p.prev_price, 0) : 0;
+    if (series.length < 2 && prevObs > 0 && prevObs !== cur) series = [prevObs].concat(series);
+    if (series.length < 2) return null;
+    var min = series[0], max = series[0], sum = 0;
+    series.forEach(function (v) {
+      if (v < min) min = v;
+      if (v > max) max = v;
+      sum += v;
+    });
+    var avg = sum / series.length;
+    var flat = max === min;
+    var posPct = flat ? 50 : ((cur - min) / (max - min)) * 100;
+    posPct = Math.max(0, Math.min(100, posPct));
+    var avgPct = avg > 0 ? ((avg - cur) / avg) * 100 : 0;
+    var avgPosPct = flat ? 50 : ((avg - min) / (max - min)) * 100;
+    return {
+      count: series.length,
+      current: cur,
+      min: min,
+      max: max,
+      avg: Math.round(avg),
+      flat: flat,
+      posPct: Math.round(posPct * 10) / 10,
+      avgPosPct: Math.round(avgPosPct * 10) / 10,
+      avgDiffPct: Math.round(avgPct * 10) / 10,
+      isLowest: cur <= min
+    };
   }
 
   function isBestProduct(p) {
@@ -207,6 +316,7 @@
     out._hay = hay;
     out._sources = Array.isArray(p.sources) ? p.sources.slice() : [];
     out._price = priceStats(p);
+    out._gauge = pricePosition(out); // v13: 가격 위치 게이지 (2점 이상 관측 + 옵션 변동 제외)
     return out;
   }
 
@@ -237,10 +347,12 @@
     var category = (mode === 'goldbox') ? 'all' : (opts.category || 'all');
     var pcat = opts.pcat || 'all';
     var rocketOnly = !!opts.rocketOnly;
+    var price = opts.price || 'all'; // v13: 가격대 필터
 
     return products.filter(function (p) {
       if (!matchesMode(p, mode, category)) return false;
       if (pcat && pcat !== 'all' && String(p.category || '') !== pcat) return false; // v11: 정규화 카테고리 필터
+      if (!matchesPriceRange(p, price)) return false; // v13: 가격대 필터
       if (rocketOnly && !p.is_rocket) return false;
       if (tokens.length) {
         for (var i = 0; i < tokens.length; i++) {
@@ -542,7 +654,14 @@
     isLikelyOptionShift: isLikelyOptionShift,
     OPTION_SHIFT_PCT: OPTION_SHIFT_PCT,
     formatPrice: formatPrice,
-    isBestProduct: isBestProduct
+    isBestProduct: isBestProduct,
+    pricePosition: pricePosition,
+    matchesPriceRange: matchesPriceRange,
+    priceRangeOf: priceRangeOf,
+    PRICE_RANGES: PRICE_RANGES,
+    nextUpdateSlotText: nextUpdateSlotText,
+    avgDiffText: avgDiffText,
+    formatPct: formatPct
   };
 
   if (typeof window !== 'undefined') window.PickRank = PickRank;
@@ -565,11 +684,15 @@
     query: '',
     category: 'all',
     pcat: 'all',      // v11: 정규화 카테고리(coupang_category 기반) 필터
+    price: 'all',     // v13: 가격대 필터 (all | under10k | 10k_30k | 30k_50k | over50k)
+    dropsDir: 'all',  // v13: 변동 탭 방향 필터 (all | down | up)
     sort: 'popular',
     rocketOnly: false,
     wishlist: [],      // v7: 찜한 상품 id 목록 (pickrank_wishlist_v1)
     wishOnly: false,   // v7: ❤️ 찜 필터 칩 토글
     recent: [],        // v7: 최근 본 상품 id 목록 (pickrank_recent_v1, 최신순 최대 10)
+    recentQueries: [], // v13: 최근 검색어 (pickrank_recent_queries_v1, 최신순 최대 6)
+    pid: '',           // v13: ?pid= 딥링크로 열 상품 id
     byId: {},
     loaded: false
   };
@@ -655,8 +778,10 @@
 
   function loadWishlist() { return loadIdList(WISHLIST_KEY, 0); }
   function loadRecent() { return loadIdList(RECENT_KEY, RECENT_MAX); }
+  function loadRecentQueries() { return loadIdList(QUERIES_KEY, RECENT_QUERIES_MAX); } // v13
   function saveWishlist() { saveIdList(WISHLIST_KEY, state.wishlist); }
   function saveRecent() { saveIdList(RECENT_KEY, state.recent); }
+  function saveRecentQueries() { saveIdList(QUERIES_KEY, state.recentQueries); } // v13
 
   function isWished(id) { return state.wishlist.indexOf(String(id)) !== -1; }
   function productById(id) { return state.byId[String(id)] || null; }
@@ -688,6 +813,44 @@
         els.wishAlert.title = '변동 탭에서 찜한 상품만 보기';
       }
     }
+    renderWishSummary();
+  }
+
+  /** v13: 찜 보기 중에만 보이는 요약 줄 — 찜 개수·현재가 합계·내림 상품 수 + 전체 비우기 */
+  function renderWishSummary() {
+    if (!els.wishSummary) return;
+    var items = wishProducts();
+    var show = state.wishOnly && items.length > 0;
+    els.wishSummary.hidden = !show;
+    if (!show) return;
+    var total = 0;
+    items.forEach(function (p) { if (p.price) total += Number(p.price); });
+    var drops = items.filter(isPriceDrop).length;
+    if (els.wishSummaryText) {
+      els.wishSummaryText.textContent = '❤️ 찜 ' + items.length + '개 · 현재가 합계 ' + formatPrice(total) + ' · 내림 ' + drops + '개';
+    }
+    if (els.wishClear) {
+      els.wishClear.setAttribute('aria-label', '찜한 상품 ' + state.wishlist.length + '개 전체 비우기');
+    }
+  }
+
+  /** v13: 찜 목록 전체 비우기 — 확인 창을 거친 뒤 모든 찜을 지우고 보던 목록을 다시 그린다 */
+  function clearWishlist() {
+    var n = state.wishlist.length;
+    if (!n) return;
+    var ok = true;
+    try { ok = window.confirm('찜한 상품 ' + n + '개를 모두 비울까요?'); } catch (e) { ok = true; }
+    if (!ok) return;
+    state.wishlist = [];
+    state.wishOnly = false;
+    saveWishlist();
+    Array.prototype.forEach.call(document.querySelectorAll('.wish-btn'), function (btn) {
+      updateWishButton(btn, btn.dataset.wishId);
+    });
+    syncUrl();
+    refreshWishUi();
+    applyFilters();
+    showToast('찜 목록을 비웠어요');
   }
 
   function updateWishButton(btn, id) {
@@ -792,6 +955,7 @@
     state.query = kw;
     els.input.value = kw;
     els.clear.hidden = false;
+    saveQuery(kw); // v13: 최근 검색어 저장
     if (state.mode !== 'all') {
       setMode('all', { animate: true, source: 'quick' }); // 전체 슬라이드로 부드럽게 이동
     } else {
@@ -799,6 +963,139 @@
       applyFilters();
     }
     updateQuickChips();
+  }
+
+  /* ───────────────────────── v13: 최근 검색어 · 토스트 · 공유 ───────────────────────── */
+
+  function saveQuery(q) {
+    var text = String(q == null ? '' : q).trim().replace(/\s+/g, ' ');
+    if (!text) return;
+    var key = normalizeText(text);
+    state.recentQueries = (state.recentQueries || []).filter(function (x) { return normalizeText(x) !== key; });
+    state.recentQueries.unshift(text);
+    if (state.recentQueries.length > RECENT_QUERIES_MAX) state.recentQueries.length = RECENT_QUERIES_MAX;
+    saveRecentQueries();
+    renderRecentQueries();
+  }
+
+  function clearRecentQueries() {
+    state.recentQueries = [];
+    saveRecentQueries();
+    renderRecentQueries();
+  }
+
+  function applyRecentQuery(q) {
+    state.query = q;
+    els.input.value = q;
+    els.clear.hidden = false;
+    saveQuery(q);
+    if (state.mode !== 'all') {
+      setMode('all', { animate: true, source: 'recent' });
+    } else {
+      syncUrl();
+      applyFilters();
+    }
+  }
+
+  function renderRecentQueries() {
+    if (!els.recentQueries) return;
+    var list = state.recentQueries || [];
+    var show = list.length > 0 && !String(state.query || '').trim();
+    els.recentQueries.textContent = '';
+    els.recentQueries.hidden = !show;
+    if (!show) return;
+    var label = document.createElement('span');
+    label.className = 'recent-queries-label';
+    label.textContent = '🕘 최근 검색';
+    els.recentQueries.appendChild(label);
+    list.forEach(function (kw) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-chip';
+      btn.dataset.recentQuery = kw;
+      btn.textContent = kw;
+      btn.addEventListener('click', function () { applyRecentQuery(kw); });
+      els.recentQueries.appendChild(btn);
+    });
+    var clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'recent-queries-clear';
+    clear.textContent = '지우기';
+    clear.setAttribute('aria-label', '최근 검색 기록 지우기');
+    clear.addEventListener('click', clearRecentQueries);
+    els.recentQueries.appendChild(clear);
+  }
+
+  var toastTimer = 0;
+  function showToast(msg) {
+    if (!els.toast) return;
+    els.toast.textContent = msg;
+    els.toast.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { if (els.toast) els.toast.hidden = true; }, 2200);
+  }
+
+  /** v13: 상품 공유 링크 — 공개 주소 + ?pid=상품ID (바텀시트 자동 오픈) */
+  function shareUrlForProduct(p, overrideBase) {
+    if (!p) return '';
+    var base = overrideBase;
+    if (!base) {
+      base = location.origin + location.pathname.replace(/index\.html?$/i, '');
+      if (!/\/$/.test(base)) base += '/';
+    }
+    return base + '?pid=' + encodeURIComponent(String(p.id));
+  }
+
+  function legacyCopyText(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopyText(text); });
+    }
+    return Promise.resolve(legacyCopyText(text));
+  }
+
+  function copyShareLink(url) {
+    copyTextToClipboard(url).then(function (ok) {
+      showToast(ok ? '공유 링크를 복사했어요' : '링크를 복사하지 못했어요');
+    });
+  }
+
+  /** v13: Web Share API가 있으면 네이티브 공유, 없으면 링크 복사 */
+  function shareProduct(id) {
+    var p = productById(id);
+    if (!p) return;
+    var url = shareUrlForProduct(p);
+    var title = p.name || '픽랭크 상품';
+    var text = title + (p.price ? ' · ' + formatPrice(p.price) : '') + ' · 픽랭크';
+    if (navigator.share) {
+      try {
+        var res = navigator.share({ title: title, text: text, url: url });
+        if (res && res.then) {
+          res.then(function () { /* 공유 완료 — 별도 토스트 없음 */ }, function (err) {
+            if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+            copyShareLink(url);
+          });
+        }
+        return;
+      } catch (e) { /* 공유 미지원 시 링크 복사로 폴백 */ }
+    }
+    copyShareLink(url);
   }
 
   function shortProductName(name) {
@@ -930,6 +1227,14 @@
     return m ? (m[1] + '/' + m[2]) : '';
   }
 
+  /** v13: 자동 갱신 안내 — 푸터·헤더에 다음 갱신 예정 시각을 붙인다 */
+  function updateScheduleNote() {
+    var next = nextUpdateSlotText();
+    var text = '자동 갱신: 매일 07:40 · 12:30 · 18:30 · 22:30 (한국시간) · 다음 갱신 ' + next;
+    if (els.scheduleNote) els.scheduleNote.textContent = text;
+    if (els.statLine) els.statLine.title = text;
+  }
+
   function updateHeader() {
     var total = state.products.length;
     // 방문자 화면에는 내부 API 사용량을 표시하지 않는다(관리자 대시보드 admin.html 전용).
@@ -1044,6 +1349,8 @@
       base = state.products.filter(function (p) {
         var dir = p._price && p._price.direction;
         if ((dir !== 'down' && dir !== 'up') || isLikelyOptionShift(p)) return false;
+        if (state.dropsDir !== 'all' && dir !== state.dropsDir) return false; // v13: 방향 필터 반영
+        if (!matchesPriceRange(p, state.price)) return false; // v13
         if (state.rocketOnly && !p.is_rocket) return false;
         if (state.wishOnly && !isWished(p.id)) return false;
         for (var i = 0; i < tokens.length; i++) {
@@ -1056,7 +1363,8 @@
         mode: m,
         query: state.query,
         category: modeCategory(m),
-        rocketOnly: state.rocketOnly
+        rocketOnly: state.rocketOnly,
+        price: state.price // v13
       });
       if (state.wishOnly) base = base.filter(function (p) { return isWished(p.id); });
     }
@@ -1111,6 +1419,89 @@
         applyFilters();
       });
       els.pcatTabs.appendChild(btn);
+    });
+  }
+
+  /* ───────────────────────── v13: 가격대 필터 칩 (모든 탭) ───────────────────────── */
+
+  /** 가격대별 개수 — 현재 모드·검색·카테고리·로켓·찜 필터를 반영(가격대 필터 자체는 빼고 센다) */
+  function priceTabItems(mode) {
+    var m = (mode && MODES.indexOf(mode) !== -1) ? mode : state.mode;
+    var base;
+    if (m === 'drops') {
+      var tokens = tokenize(state.query);
+      base = state.products.filter(function (p) {
+        var dir = p._price && p._price.direction;
+        if ((dir !== 'down' && dir !== 'up') || isLikelyOptionShift(p)) return false;
+        if (state.dropsDir !== 'all' && dir !== state.dropsDir) return false; // v13: 방향 필터 반영
+        if (state.pcat !== 'all' && String(p.category || '') !== state.pcat) return false;
+        if (state.rocketOnly && !p.is_rocket) return false;
+        if (state.wishOnly && !isWished(p.id)) return false;
+        for (var i = 0; i < tokens.length; i++) {
+          if (p._hay.indexOf(tokens[i]) === -1) return false;
+        }
+        return true;
+      });
+    } else {
+      base = filterProducts(state.products, {
+        mode: m,
+        query: state.query,
+        category: modeCategory(m),
+        pcat: modePcat(m),
+        rocketOnly: state.rocketOnly,
+        price: 'all'
+      });
+      if (state.wishOnly) base = base.filter(function (p) { return isWished(p.id); });
+    }
+    var counts = {};
+    base.forEach(function (p) {
+      PRICE_RANGES.forEach(function (r) {
+        if (r.id === 'all') return;
+        if (matchesPriceRange(p, r.id)) counts[r.id] = (counts[r.id] || 0) + 1;
+      });
+    });
+    var items = [{ id: 'all', label: '가격대 전체', count: base.length }];
+    PRICE_RANGES.forEach(function (r) {
+      if (r.id === 'all') return;
+      var n = counts[r.id] || 0;
+      if (n === 0 && state.price !== r.id) return;
+      items.push({ id: r.id, label: r.label, count: n });
+    });
+    return items;
+  }
+
+  function renderPriceTabs() {
+    if (!els.priceTabs) return;
+    var items = priceTabItems(state.mode);
+    els.priceTabs.textContent = '';
+    // 결과가 0개이고 필터도 없으면 줄 자체를 숨긴다
+    if (items.length === 1 && items[0].count === 0 && state.price === 'all') {
+      els.priceTabs.hidden = true;
+      return;
+    }
+    els.priceTabs.hidden = false;
+    items.forEach(function (item) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', state.price === item.id ? 'true' : 'false');
+      btn.dataset.price = item.id;
+      var label = document.createElement('span');
+      label.textContent = item.label;
+      btn.appendChild(label);
+      var cnt = document.createElement('span');
+      cnt.className = 'tab-count';
+      cnt.textContent = String(item.count);
+      btn.appendChild(cnt);
+      btn.addEventListener('click', function () {
+        if (state.price === item.id) return;
+        state.price = item.id;
+        syncUrl();
+        renderPriceTabs();
+        applyFilters();
+      });
+      els.priceTabs.appendChild(btn);
     });
   }
 
@@ -1244,6 +1635,37 @@
     thumb.appendChild(ph);
   }
 
+  /** v13: 카드 간단형 가격 위치 게이지 — 가격 범위가 실제로 있는(flat 아님) 관측 상품만 */
+  function createCardGauge(p) {
+    var g = p && p._gauge;
+    if (!g || g.flat) return null;
+    var wrap = document.createElement('div');
+    wrap.className = 'card-gauge';
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label',
+      '역대 최저 ' + formatPrice(g.min) + ' ~ 역대 최고 ' + formatPrice(g.max) + ' 중 현재 ' + formatPrice(g.current)
+      + ' (' + Math.round(g.posPct) + '% 위치) · ' + avgDiffText(g.avgDiffPct));
+    wrap.title = wrap.getAttribute('aria-label');
+    var track = document.createElement('span');
+    track.className = 'card-gauge-track';
+    var fill = document.createElement('span');
+    fill.className = 'card-gauge-fill';
+    fill.style.width = g.posPct + '%';
+    var dot = document.createElement('span');
+    dot.className = 'card-gauge-dot';
+    dot.style.left = g.posPct + '%';
+    track.appendChild(fill);
+    track.appendChild(dot);
+    wrap.appendChild(track);
+    var text = document.createElement('span');
+    var tone = Math.abs(g.avgDiffPct) < 0.05 ? 'same' : (g.avgDiffPct > 0 ? 'good' : 'high');
+    text.className = 'card-gauge-text ' + tone;
+    if (tone === 'same') text.textContent = '평균가 수준';
+    else text.textContent = '평균 대비 ' + formatPct(g.avgDiffPct) + '% ' + (tone === 'good' ? '저렴' : '높음');
+    wrap.appendChild(text);
+    return wrap;
+  }
+
   function createCard(p, mode) {
     var cardMode = cardModeOf(mode);
     var card = document.createElement('article');
@@ -1374,6 +1796,10 @@
       body.appendChild(changeEl);
     }
 
+    // v13: 가격 위치 게이지 (관측 2점 이상 + 가격 범위가 있는 상품만 간단형)
+    var gaugeEl = createCardGauge(p);
+    if (gaugeEl) body.appendChild(gaugeEl);
+
     var st = p._price;
     if (cardMode === 'drops') {
       body.appendChild(createSparkBlock(st, p.id, p.name || '', optionShift ? null : st.direction));
@@ -1385,7 +1811,7 @@
     cta.target = '_blank';
     cta.rel = 'sponsored noopener noreferrer';
     cta.setAttribute('aria-label', '쿠팡에서 보기 — ' + (p.name || '') + ' (새 창)');
-    cta.appendChild(document.createTextNode('쿠팡에서 보기 '));
+    cta.appendChild(document.createTextNode('쿠팡 보기 ')); // v13: 공유 버튼 자리 확보를 위해 짧게
     var arrow = document.createElement('span');
     arrow.setAttribute('aria-hidden', 'true');
     arrow.textContent = '→';
@@ -1411,6 +1837,23 @@
       openPriceSheet(p.id);
     });
     actions.appendChild(trendBtn);
+    /* v13: 이 상품 공유 버튼 (Web Share API → 링크 복사 폴백) */
+    var shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'share-btn';
+    shareBtn.setAttribute('aria-label', '공유하기 — ' + (p.name || ''));
+    shareBtn.title = '공유하기';
+    var shareIco = document.createElement('span');
+    shareIco.className = 'share-ico';
+    shareIco.setAttribute('aria-hidden', 'true');
+    shareIco.textContent = '🔗';
+    shareBtn.appendChild(shareIco);
+    shareBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      shareProduct(p.id);
+    });
+    actions.appendChild(shareBtn);
     body.appendChild(actions);
 
     card.appendChild(body);
@@ -1656,6 +2099,74 @@
     }
   }
 
+  /** v13: 바텀시트 가격 위치 게이지 — 일별 관측 2점 이상(옵션 변동 제외) 상품만 */
+  function renderPriceGauge(p, optionShift) {
+    var box = $('price-sheet-gauge');
+    if (!box) return;
+    box.textContent = '';
+    var g = pricePosition(p);
+    if (!g || optionShift) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    var tone = (g.flat || Math.abs(g.avgDiffPct) < 0.05) ? 'same' : (g.avgDiffPct > 0 ? 'good' : 'high');
+
+    var head = document.createElement('div');
+    head.className = 'price-gauge-head';
+    var title = document.createElement('span');
+    title.className = 'price-gauge-title';
+    title.textContent = '현재 가격 위치';
+    var diff = document.createElement('span');
+    diff.className = 'price-gauge-diff ' + tone;
+    diff.textContent = g.flat ? '관측 기간 내 가격 변동 없음' : avgDiffText(g.avgDiffPct);
+    head.appendChild(title);
+    head.appendChild(diff);
+    box.appendChild(head);
+
+    var track = document.createElement('div');
+    track.className = 'price-gauge-track';
+    track.setAttribute('role', 'img');
+    track.setAttribute('aria-label', '현재가 ' + formatPrice(g.current) + ' — 역대 최저 ' + formatPrice(g.min)
+      + ', 역대 최고 ' + formatPrice(g.max) + ' 중 ' + Math.round(g.posPct) + '% 위치 · '
+      + (g.flat ? '가격 변동 없음' : avgDiffText(g.avgDiffPct)));
+    var fill = document.createElement('span');
+    fill.className = 'price-gauge-fill';
+    fill.style.width = g.posPct + '%';
+    var avgTick = document.createElement('span');
+    avgTick.className = 'price-gauge-avg';
+    avgTick.style.left = g.avgPosPct + '%';
+    var dot = document.createElement('span');
+    dot.className = 'price-gauge-dot ' + tone;
+    dot.style.left = g.posPct + '%';
+    track.appendChild(fill);
+    track.appendChild(avgTick);
+    track.appendChild(dot);
+    box.appendChild(track);
+
+    var ends = document.createElement('div');
+    ends.className = 'price-gauge-ends';
+    var low = document.createElement('span');
+    low.appendChild(document.createTextNode('역대 최저 '));
+    var lowV = document.createElement('strong');
+    lowV.textContent = formatPrice(g.min);
+    low.appendChild(lowV);
+    var high = document.createElement('span');
+    high.appendChild(document.createTextNode('역대 최고 '));
+    var highV = document.createElement('strong');
+    highV.textContent = formatPrice(g.max);
+    high.appendChild(highV);
+    ends.appendChild(low);
+    ends.appendChild(high);
+    box.appendChild(ends);
+
+    var note = document.createElement('p');
+    note.className = 'price-gauge-note';
+    var posText = g.flat ? '' : (g.posPct <= 0 ? ' · 현재가 최저점' : (g.posPct >= 100 ? ' · 현재가 최고점' : ' · 현재가 관측 범위의 ' + Math.round(g.posPct) + '% 지점'));
+    note.textContent = (shortDate(state.priceHistorySince) || '수집 시작') + '부터 모은 일별 관측 ' + g.count + '회 기준 · 평균가 ' + formatPrice(g.avg) + posText;
+    box.appendChild(note);
+  }
+
   function renderPriceSheet(p) {
     if (!priceSheet.el) return;
     var st = p._price || priceStats(p);
@@ -1765,6 +2276,13 @@
     var optTip = $('price-sheet-optiontip');
     if (optTip) optTip.hidden = !optionShift;
 
+    // v13: 가격 위치 게이지
+    renderPriceGauge(p, optionShift);
+    var sheetShare = $('price-sheet-share');
+    if (sheetShare) {
+      sheetShare.setAttribute('aria-label', (navigator.share ? '이 상품 공유하기' : '이 상품 링크 복사') + ' — ' + (p.name || ''));
+    }
+
     var statsEl = $('price-sheet-stats');
     statsEl.textContent = '';
     if (series.length) {
@@ -1846,6 +2364,7 @@
     priceSheet.el.hidden = false;
     priceSheet.open = true;
     document.body.classList.add('sheet-open');
+    syncUrl(); // v13: 열린 상품을 ?pid= 로 주소에 남겨 새로고침·링크 공유를 연결
     if (priceSheet.panel) {
       try { priceSheet.panel.focus({ preventScroll: true }); } catch (e) { priceSheet.panel.focus(); }
     }
@@ -1859,6 +2378,7 @@
     priceSheet.open = false;
     priceSheet.productId = null;
     document.body.classList.remove('sheet-open');
+    syncUrl(); // v13: 닫으면 주소에서 pid 제거
     var lf = priceSheet.lastFocus;
     priceSheet.lastFocus = null;
     if (lf && lf.focus) {
@@ -1923,6 +2443,15 @@
         }
       });
     });
+    /* v13: 바텀시트 공유 버튼 — Web Share API 지원 여부에 맞춰 라벨 */
+    var shareBtn = $('price-sheet-share');
+    if (shareBtn) {
+      var shareLabel = navigator.share ? '🔗 공유' : '🔗 링크 복사';
+      shareBtn.textContent = shareLabel;
+      shareBtn.addEventListener('click', function () {
+        if (priceSheet.productId) shareProduct(priceSheet.productId);
+      });
+    }
     document.addEventListener('keydown', onPriceSheetKeydown);
   }
 
@@ -1948,7 +2477,15 @@
 
   function describeResult(count, tokens) {
     var extra = state.rocketOnly ? ' (로켓배송만)' : '';
-    if (tokens.length) return '‘' + state.query.trim() + '’ 검색 결과 ' + count + '개' + extra + (state.wishOnly ? ' · ❤️ 찜' : '');
+    if (tokens.length) {
+      var dirNote = (state.mode === 'drops' && state.dropsDir !== 'all')
+        ? (state.dropsDir === 'down' ? ' · 내림만' : ' · 오름만') : '';
+      return '‘' + state.query.trim() + '’ 검색 결과 ' + count + '개' + extra + (state.wishOnly ? ' · ❤️ 찜' : '') + dirNote;
+    }
+    if (state.mode === 'drops' && state.dropsDir !== 'all') {
+      var dirWord = state.dropsDir === 'up' ? '가격 오른 상품' : '가격 내린 상품';
+      return (state.wishOnly ? '❤️ 찜한 상품 중 ' : '') + dirWord + ' ' + count + '개' + extra;
+    }
     if (state.wishOnly) {
       if (state.mode === 'drops') {
         var wUp = currentUpCount();
@@ -2006,23 +2543,49 @@
   /** 이 슬라이드가 어떤 필터 조합으로 그려졌는지 비교하는 키 */
   function slideKey(mode) {
     return [state.query, state.rocketOnly ? '1' : '0', state.sort, modeCategory(mode), modePcat(mode),
-      state.wishOnly ? 'w1' : 'w0', state.wishOnly ? state.wishlist.join(',') : ''].join('|');
+      state.wishOnly ? 'w1' : 'w0', state.wishOnly ? state.wishlist.join(',') : '',
+      state.price, mode === 'drops' ? state.dropsDir : ''].join('|');
   }
 
   /** 한 모드의 상품 목록을 필터·정렬한다 */
   function computeList(mode) {
     var category = modeCategory(mode);
+    if (mode === 'drops') {
+      // v13: 변동 탭 — 기본(전체)은 가격 내린 상품을 메인에 두고 아래에 오른 상품 섹션을 붙인다.
+      //      '내림만'은 내린 상품만, '오름만'은 오른 상품을 메인 목록으로 보여 준다.
+      if (state.dropsDir === 'up') return computeDropsUp();
+      return computeDropsDown();
+    }
     var filtered = filterProducts(state.products, {
       mode: mode,
       query: state.query,
       category: category,
       pcat: modePcat(mode),
-      rocketOnly: state.rocketOnly
+      rocketOnly: state.rocketOnly,
+      price: state.price
     });
     if (state.wishOnly) {
       filtered = filtered.filter(function (p) { return isWished(p.id); });
     }
     return sortProducts(filtered, state.sort, { mode: mode, category: category });
+  }
+
+  /** v13: 가격 내린 상품 목록 (변동 탭 메인 · 내림만 필터용) */
+  function computeDropsDown() {
+    var tokens = tokenize(state.query);
+    var list = state.products.filter(function (p) {
+      if (!(p._price && p._price.direction === 'down')) return false;
+      if (isLikelyOptionShift(p)) return false;
+      if (!matchesPriceRange(p, state.price)) return false;
+      if (state.pcat !== 'all' && String(p.category || '') !== state.pcat) return false;
+      if (state.rocketOnly && !p.is_rocket) return false;
+      if (state.wishOnly && !isWished(p.id)) return false;
+      for (var i = 0; i < tokens.length; i++) {
+        if (p._hay.indexOf(tokens[i]) === -1) return false;
+      }
+      return true;
+    });
+    return sortProducts(list, state.sort, { mode: 'drops', category: 'all' });
   }
 
   /** v7: 내림 탭 보완 — 가격 오른 상품 목록. 검색·로켓·찜 필터를 함께 적용한다 */
@@ -2031,6 +2594,7 @@
     var list = state.products.filter(function (p) {
       if (!(p._price && p._price.direction === 'up')) return false;
       if (isLikelyOptionShift(p)) return false; // v10: 옵션·수량 변동 의심 상품은 별도 섹션으로 분리
+      if (!matchesPriceRange(p, state.price)) return false; // v13
       if (state.pcat !== 'all' && String(p.category || '') !== state.pcat) return false; // v11
       if (state.rocketOnly && !p.is_rocket) return false;
       if (state.wishOnly && !isWished(p.id)) return false;
@@ -2055,6 +2619,7 @@
     var tokens = tokenize(state.query);
     var list = state.products.filter(function (p) {
       if (!isLikelyOptionShift(p)) return false;
+      if (!matchesPriceRange(p, state.price)) return false; // v13
       if (state.pcat !== 'all' && String(p.category || '') !== state.pcat) return false; // v11
       if (state.rocketOnly && !p.is_rocket) return false;
       if (state.wishOnly && !isWished(p.id)) return false;
@@ -2099,6 +2664,19 @@
     return ups.length;
   }
 
+  /** v13: 변동 탭 방향 필터(전체/내림만/오름만) 선택·개수·소제목 갱신 */
+  function updateDropsDirTabs(dir, downLen, upLen) {
+    if (els.dropsDirCountAll) els.dropsDirCountAll.textContent = String(downLen + upLen);
+    if (els.dropsDirCountDown) els.dropsDirCountDown.textContent = String(downLen);
+    if (els.dropsDirCountUp) els.dropsDirCountUp.textContent = String(upLen);
+    if (els.dropsDownLabel) els.dropsDownLabel.textContent = dir === 'up' ? '🏷️ 가격 오른 상품' : '🏷️ 가격 내린 상품';
+    Array.prototype.forEach.call(document.querySelectorAll('#drops-dir-tabs .drops-dir-btn'), function (btn) {
+      var on = btn.dataset.dir === dir;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+  }
+
   /** 한 슬라이드의 카드 목록을 새로 그린다. 백그라운드 슬라이드에도 각자의 모드로 카드를 만든다. */
   function renderSlide(mode) {
     var s = slides[mode];
@@ -2114,13 +2692,34 @@
     if (s.emptyTitle) s.emptyTitle.textContent = '조건에 맞는 상품이 없습니다';
     if (s.emptyDesc) s.emptyDesc.textContent = '다른 검색어를 입력하거나, 카테고리를 ‘전체’로 바꿔 보세요.';
     if (mode === 'drops') {
-      var upCount = renderDropsUp(list);
-      var optCount = renderOptionShifts();
-      if (list.length === 0 && (upCount > 0 || optCount > 0) && !tokenize(state.query).length) {
-        if (s.emptyTitle) s.emptyTitle.textContent = '지금은 가격이 내린 상품이 없습니다';
-        if (s.emptyDesc) s.emptyDesc.textContent = optCount > 0
-          ? '아래 ‘⚠️ 옵션·수량 변동 확인 필요’와 ‘가격 오른 상품’에서 확인해 보세요.'
-          : '아래 ‘가격 오른 상품’에서 확인해 보세요.';
+      var dir = state.dropsDir;
+      var downLen = dir === 'up' ? computeDropsDown().length : list.length;
+      var upLen = computeDropsUp().length;
+      updateDropsDirTabs(dir, downLen, upLen);
+      if (els.dropsDownCount) els.dropsDownCount.textContent = String(dir === 'up' ? upLen : downLen);
+      if (dir === 'all') {
+        var upCount = renderDropsUp(list);
+        var optCount = renderOptionShifts();
+        if (list.length === 0 && (upCount > 0 || optCount > 0) && !tokenize(state.query).length) {
+          if (s.emptyTitle) s.emptyTitle.textContent = '지금은 가격이 내린 상품이 없습니다';
+          if (s.emptyDesc) s.emptyDesc.textContent = optCount > 0
+            ? '아래 ‘⚠️ 옵션·수량 변동 확인 필요’와 ‘가격 오른 상품’에서 확인해 보세요.'
+            : '아래 ‘가격 오른 상품’에서 확인해 보세요.';
+        }
+      } else {
+        // v13: 방향 필터 중에는 반대 방향·옵션 변동 섹션을 숨기고 메인 목록만 보여 준다
+        if (els.dropsUp) els.dropsUp.hidden = true;
+        if (els.dropsUpGrid) els.dropsUpGrid.textContent = '';
+        if (els.dropsUpCount) els.dropsUpCount.textContent = String(upLen);
+        if (els.dropsOpt) els.dropsOpt.hidden = true;
+        if (els.dropsOptGrid) els.dropsOptGrid.textContent = '';
+        if (els.dropsOptCount) els.dropsOptCount.textContent = String(computeOptionShifts().length);
+        if (list.length === 0) {
+          if (s.emptyTitle) s.emptyTitle.textContent = dir === 'up' ? '조건에 맞는 가격 오른 상품이 없습니다' : '조건에 맞는 가격 내린 상품이 없습니다';
+          if (s.emptyDesc) s.emptyDesc.textContent = dir === 'up'
+            ? '‘전체’로 바꾸면 내림·오름 상품을 함께 볼 수 있어요.'
+            : '‘전체’나 ‘오름만’에서 다른 변동 상품을 확인해 보세요.';
+        }
       }
     }
     s.key = slideKey(mode);
@@ -2214,6 +2813,8 @@
     els.results.setAttribute('aria-busy', 'false');
     syncLegacyIds(state.mode);
     renderPcatTabs();
+    renderPriceTabs();
+    renderRecentQueries();
     els.count.textContent = describeResult(count, tokens);
     refreshWishUi();
     updateQuickChips();
@@ -2232,6 +2833,9 @@
       if (state.sort !== 'popular') sp.set('sort', state.sort);
       if (state.rocketOnly) sp.set('rocket', '1');
       if (state.wishOnly) sp.set('wish', '1');
+      if (state.price !== 'all') sp.set('price', state.price); // v13
+      if (state.mode === 'drops' && state.dropsDir !== 'all') sp.set('dir', state.dropsDir); // v13
+      if (priceSheet.open && priceSheet.productId) sp.set('pid', priceSheet.productId); // v13
       var qs = sp.toString();
       var base = location.pathname || '/';
       history.replaceState(null, '', qs ? base + '?' + qs : base);
@@ -2253,6 +2857,12 @@
       if (sort && SORTS.indexOf(sort) !== -1) state.sort = sort;
       if (sp.get('rocket') === '1') state.rocketOnly = true;
       if (sp.get('wish') === '1') state.wishOnly = true;
+      var price = sp.get('price'); // v13
+      if (price && priceRangeOf(price).id === price) state.price = price;
+      var dir = sp.get('dir'); // v13
+      if (dir === 'down' || dir === 'up') state.dropsDir = dir;
+      var pid = sp.get('pid'); // v13: 공유 상품 딥링크
+      if (pid) state.pid = String(pid).trim();
     } catch (e) { /* ignore */ }
   }
 
@@ -2276,6 +2886,7 @@
     state.mode = mode;
     state.category = 'all';
     state.pcat = 'all';
+    state.dropsDir = 'all'; // v13: 모드 전환 시 방향 필터 초기화
     pager.idx = MODES.indexOf(mode);
     syncUrl();
     renderModeTabs();
@@ -2541,6 +3152,8 @@
     state.query = '';
     state.category = 'all';
     state.pcat = 'all';
+    state.price = 'all'; // v13
+    state.dropsDir = 'all'; // v13
     state.rocketOnly = false;
     state.sort = 'popular';
     state.wishOnly = false;
@@ -2552,6 +3165,28 @@
     renderTabs();
     applyFilters();
     if (els.input.focus) els.input.focus();
+  }
+
+  /** v13: 657개 긴 목록용 맨 위로 플로팅 버튼 — 600px 이상 내려가면 표시 */
+  function setupToTop() {
+    var btn = els.toTop;
+    if (!btn) return;
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      btn.hidden = y < 600;
+    };
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch (e) { window.scrollTo(0, 0); }
+    });
+    update();
   }
 
   function showLoadError(err) {
@@ -2606,14 +3241,28 @@
       dropsDownCount: $('drops-down-count'),
       dropsOpt: $('drops-opt'),
       dropsOptGrid: $('drops-opt-grid'),
-      dropsOptCount: $('drops-opt-count')
+      dropsOptCount: $('drops-opt-count'),
+      dropsDirCountAll: $('drops-dir-count-all'),
+      dropsDirCountDown: $('drops-dir-count-down'),
+      dropsDirCountUp: $('drops-dir-count-up'),
+      dropsDownLabel: $('drops-down-label'),
+      priceTabs: $('price-tabs'),
+      wishSummary: $('wish-summary'),
+      wishSummaryText: $('wish-summary-text'),
+      wishClear: $('wish-clear'),
+      recentQueries: $('recent-queries'),
+      toTop: $('to-top'),
+      toast: $('toast'),
+      scheduleNote: $('schedule-note')
     };
 
     collectSlides();
     setupPager();
+    setupToTop();
 
     state.wishlist = loadWishlist();
     state.recent = loadRecent();
+    state.recentQueries = loadRecentQueries(); // v13
 
     readUrlState();
     pager.idx = Math.max(0, MODES.indexOf(state.mode));
@@ -2642,6 +3291,7 @@
     });
 
     els.clear.addEventListener('click', function () {
+      saveQuery(state.query); // v13: 지우기 전에 검색어를 최근 기록에 남긴다
       state.query = '';
       els.input.value = '';
       els.clear.hidden = true;
@@ -2652,7 +3302,13 @@
 
     els.form.addEventListener('submit', function (ev) {
       ev.preventDefault();
+      saveQuery(state.query); // v13
       els.input.blur();
+    });
+
+    // v13: 입력을 마치고 포커스가 떠날 때도 검색어를 최근 기록에 저장
+    els.input.addEventListener('blur', function () {
+      if (String(state.query || '').trim()) saveQuery(state.query);
     });
 
     els.rocket.addEventListener('change', function () {
@@ -2673,6 +3329,19 @@
     if (els.wishAlert) {
       els.wishAlert.addEventListener('click', openDroppedWishes);
     }
+    if (els.wishClear) {
+      els.wishClear.addEventListener('click', clearWishlist); // v13
+    }
+    // v13: 변동 탭 방향 필터 (전체 / 내림만 / 오름만)
+    Array.prototype.forEach.call(document.querySelectorAll('#drops-dir-tabs .drops-dir-btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        var d = btn.dataset.dir;
+        if ((d !== 'all' && d !== 'down' && d !== 'up') || state.dropsDir === d) return;
+        state.dropsDir = d;
+        syncUrl();
+        applyFilters();
+      });
+    });
 
     // 슬라이드마다 빈 상태가 하나씩 있다 — 모두 같은 초기화 버튼이 연결된다
     Array.prototype.forEach.call(document.querySelectorAll('#pager-track [data-reset-filters]'), function (btn) {
@@ -2696,6 +3365,15 @@
       renderTabs();
       renderModeInfo();
       applyFilters();
+      updateScheduleNote(); // v13: 다음 자동 갱신 시각
+      // v13: ?pid= 공유 링크로 들어오면 해당 상품 바텀시트를 자동으로 연다
+      if (state.pid) {
+        var pidProduct = productById(state.pid);
+        var pidToOpen = state.pid;
+        state.pid = '';
+        if (pidProduct) openPriceSheet(pidToOpen);
+        else { showToast('공유된 상품을 찾을 수 없어요'); syncUrl(); }
+      }
     }).catch(function (err) {
       showLoadError(err);
     });

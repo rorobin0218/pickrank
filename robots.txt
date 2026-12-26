@@ -1,5 +1,13 @@
 # 픽랭크 PickRank — robots.txt
 User-agent: *
 Allow: /
+# 운영자 전용(공개 호스팅에 배포되지 않음)
+Disallow: /admin.html
+Disallow: /admin.js
+Disallow: /data/quota.json
+Disallow: /scripts/
+Disallow: /preview/
+Disallow: /README.md
+Disallow: /VERIFICATION.md
 
 Sitemap: https://rorobin0218.github.io/pickrank/sitemap.xml

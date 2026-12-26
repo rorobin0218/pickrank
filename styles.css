@@ -2033,10 +2033,14 @@ body.sheet-open {
   flex: 1;
   min-width: 0;
   margin-top: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+  font-size: 12px; /* v13: 공유 버튼 자리 확보 */
   white-space: nowrap;
 }
 
-.trend-btn {
+.trend-btn,
+.share-btn {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -2061,14 +2065,22 @@ body.sheet-open {
   line-height: 1;
 }
 
+.share-btn .share-ico {
+  font-size: 12.5px;
+  line-height: 1;
+}
+
 .trend-btn:hover,
-.trend-btn:focus-visible {
+.trend-btn:focus-visible,
+.share-btn:hover,
+.share-btn:focus-visible {
   background: #fff;
   border-color: var(--accent);
   color: var(--accent-dark);
 }
 
-.trend-btn:active {
+.trend-btn:active,
+.share-btn:active {
   transform: scale(0.96);
 }
 
@@ -2490,12 +2502,17 @@ body.sheet-open {
 
 .price-sheet-foot {
   flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
   padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
   background: #fff;
 }
 
 .price-sheet-cta {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2536,4 +2553,345 @@ body.sheet-open {
   .price-sheet-panel {
     animation: none !important;
   }
+}
+
+/* ───────────── v13: 가격 위치 게이지 · 가격대 필터 · 공유 · 찜 요약 · 맨 위로 ───────────── */
+
+/* 가격대 필터 칩 줄 (controls 안, 카테고리 칩 아래) */
+.tabs-price {
+  margin-top: 6px;
+}
+
+/* 변동 탭: 전체 / 내림만 / 오름만 방향 필터 */
+.drops-dir {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.drops-dir::-webkit-scrollbar {
+  display: none;
+}
+
+/* 카드 간단형 가격 위치 게이지 */
+.card-gauge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+  min-width: 0;
+}
+
+.card-gauge-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 28px;
+  height: 6px;
+  margin: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #cfeedd 0%, #f6e3a8 52%, #f7c4b7 100%);
+}
+
+.card-gauge-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: rgba(23, 26, 33, 0.12);
+}
+
+.card-gauge-dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid var(--ink-2);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.28);
+  transform: translate(-50%, -50%);
+}
+
+.card-gauge-text {
+  flex: 0 1 auto;
+  max-width: 64%;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+
+.card-gauge-text.good { color: var(--free); }
+.card-gauge-text.high { color: var(--accent-dark); }
+.card-gauge-text.same { color: var(--muted); }
+
+/* 바텀시트 가격 위치 게이지 */
+.price-gauge {
+  margin: 10px 0 2px;
+  padding: 10px 12px 9px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+
+.price-gauge-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+
+.price-gauge-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
+.price-gauge-diff {
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-gauge-diff.good { color: var(--free); }
+.price-gauge-diff.high { color: var(--accent-dark); }
+.price-gauge-diff.same { color: var(--muted); }
+
+.price-gauge-track {
+  position: relative;
+  height: 10px;
+  margin: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #cfeedd 0%, #f6e3a8 52%, #f7c4b7 100%);
+}
+
+.price-gauge-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: rgba(23, 26, 33, 0.10);
+}
+
+.price-gauge-avg {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: rgba(23, 26, 33, 0.45);
+  transform: translateX(-50%);
+}
+
+.price-gauge-dot {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--ink-2);
+  box-shadow: 0 1px 4px rgba(16, 24, 40, 0.3);
+  transform: translate(-50%, -50%);
+}
+
+.price-gauge-dot.good { border-color: var(--free); }
+.price-gauge-dot.high { border-color: var(--accent); }
+.price-gauge-dot.same { border-color: var(--muted); }
+
+.price-gauge-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-gauge-ends strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.price-gauge-note {
+  margin: 5px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* 바텀시트 공유 버튼 */
+.price-sheet-share {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.price-sheet-share:hover,
+.price-sheet-share:focus-visible {
+  background: #fff;
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+/* 찜 목록 요약 줄 */
+.wish-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  width: calc(100% - 32px);
+  max-width: calc(var(--maxw) - 48px);
+  margin: 6px auto 0;
+  padding: 6px 10px 6px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.wish-summary-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.wish-clear {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wish-clear:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+/* 최근 검색어 줄 */
+.recent-queries-label {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.recent-queries-clear {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #eef1f5;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.recent-queries-clear:hover {
+  background: #e2e6ec;
+}
+
+/* 맨 위로 플로팅 버튼 */
+.to-top {
+  position: fixed;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, 0.18);
+  backdrop-filter: saturate(180%) blur(10px);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.to-top:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+/* 짧은 알림 토스트 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  z-index: 300;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(23, 26, 33, 0.92);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, 0.28);
+  animation: pickrank-fade-in 160ms ease-out;
+  pointer-events: none;
+}
+
+.site-footer .schedule-note {
+  margin: 8px auto 0;
+  max-width: 760px;
+  color: #8d97a8;
+  font-size: 10.5px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }

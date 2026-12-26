@@ -1,4 +1,4 @@
-/* 픽랭크 PickRank 서비스 워커 (v12)
+/* 픽랭크 PickRank 서비스 워커 (v13)
  *  - 정적 셸(index.html, styles.css, app.js, manifest.webmanifest, 아이콘): stale-while-revalidate
  *  - data/products.json: network-first — 온라인이면 항상 최신 가격을 먼저 받고, 오프라인일 때만 캐시 폴백
  *  - admin.html / admin.js / data/quota.json: 절대 캐시하지 않음(요청에 개입하지 않고 그대로 통과)
@@ -11,8 +11,10 @@
  *  - v11: 이미지 300×300 썸네일·뷰포트 지연 로드·자리표시, 동명 상품 ID 구분, 정규화 카테고리 필터 칩,
  *         가격 추이 일별/최근 시간대별 토글(price_history_intraday) 반영을 위해 캐시 버전 올림
  *  - v12: 베스트 전체 보기 순위 리본 카테고리명 표시·내림 탭 → 변동 탭(내림+오름 합계) 개편 반영을 위해 캐시 버전 올림
+ *  - v13: 가격 위치 게이지·가격대 필터·상품 공유(?pid= 딥링크)·찜 요약/전체 비우기·맨 위로 버튼·변동 방향(내림만/오름만) 필터·
+ *         최근 검색어·SEO 메타(og:image·twitter·canonical) 반영을 위해 캐시 버전 올림
  */
-var VERSION = 'v12';
+var VERSION = 'v13';
 var SHELL_CACHE = 'pickrank-shell-' + VERSION;
 var DATA_CACHE = 'pickrank-data-' + VERSION;
 
