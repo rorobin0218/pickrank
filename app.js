@@ -28,11 +28,16 @@
  *     (2) 같은 이름 상품(동명 상품)에 ID 끝 4자리 안내를 붙여 구분, 수량·옵션 안내 유지.
  *     (3) category 필드(coupang_category 정규화)로 전체·내림 탭에 카테고리 필터 칩 추가,
  *         바텀시트에 일별 / 최근 시간대별(price_history_intraday) 전환 토글 추가.
+ * v12: API 추가 호출 0회 — 베스트 카테고리명 배지 & 변동 탭 개편.
+ *     (1) 베스트 탭 전체 보기에서 좌상단 순위 리본을 '식품 1위'·'가전 3위'처럼 짧은 카테고리명 + 순위로 표시.
+ *         (특정 베스트 카테고리 칩을 고르면 기존 1위~20위 표시 유지)
+ *     (2) 내림 탭 이름을 '🏷️ 변동'으로 변경 — 탭 배지·결과 줄은 가격 내린 상품 + 가격 오른 상품 합계를 보여 주고,
+ *         찜 내림 알림 칩 문구·aria-label도 '변동 탭'으로 통일. ?mode=drops URL과 내부 변수명은 그대로 유지.
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
  *   best    : 🏆 베스트 랭킹 (쿠팡 공식 bestcategories 순위, 카테고리 필터)
- *   drops   : 🏷️ 가격 내림 (직전 기록가보다 내려간 상품, 내림폭순 + 스파크라인)
+ *   drops   : 🏷️ 가격 변동 (직전 기록가보다 내려간 상품 + 올라간 상품, 변동폭순 + 스파크라인)
  *   all     : 🔎 전체 검색 (골드박스+베스트+키워드 통합 로컬 검색)
  */
 (function () {
@@ -50,6 +55,35 @@
   var RECENT_MAX = 10;
   /* v7: 검색창 아래 인기 검색어 칩 후보 — 데이터에서 결과가 1개 이상 있는 키워드만 실제로 표시한다 */
   var QUICK_KEYWORDS = ['물티슈', '핫팩', '삼다수', '가습기', '유아 장갑', '종합비타민', '에어프라이어', '청소기'];
+  /* v12: 베스트 전체 보기 순위 리본용 짧은 카테고리명 — 390px 카드 폭에서 이미지 가림 없이 한 줄 유지 */
+  var BEST_CATEGORY_SHORT = {
+    '식품': '식품',
+    '뷰티': '뷰티',
+    '가전디지털': '가전',
+    '생활용품': '생활',
+    '주방용품': '주방',
+    '출산/유아동': '유아',
+    '유아동패션': '유아동',
+    '여성패션': '여성',
+    '남성패션': '남성',
+    '홈인테리어': '인테리어',
+    '스포츠/레저': '스포츠',
+    '헬스/건강식품': '건강',
+    '반려동물용품': '반려'
+  };
+
+  /** v12: 베스트 카테고리 원문 라벨 → 짧은 라벨. 매핑에 없으면 '/'·'·' 앞부분 4자까지. */
+  function shortBestCategoryLabel(label) {
+    var s = String(label == null ? '' : label).trim();
+    if (!s) return '';
+    if (BEST_CATEGORY_SHORT[s]) return BEST_CATEGORY_SHORT[s];
+    var compact = s.replace(/\s+/g, '');
+    var keys = Object.keys(BEST_CATEGORY_SHORT);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].replace(/\s+/g, '') === compact) return BEST_CATEGORY_SHORT[keys[i]];
+    }
+    return s.replace(/[\/·].*$/, '').slice(0, 4);
+  }
 
   /* ───────────────────────── 순수 로직 (테스트 용이) ───────────────────────── */
 
@@ -650,7 +684,8 @@
       els.wishAlertWrap.hidden = drops === 0;
       if (drops > 0 && els.wishAlert) {
         els.wishAlert.textContent = '❤️ 찜한 상품 ' + drops + '개 가격 내림!';
-        els.wishAlert.setAttribute('aria-label', '찜한 상품 ' + drops + '개 가격 내림 — 내림 탭에서 찜한 상품만 보기');
+        els.wishAlert.setAttribute('aria-label', '찜한 상품 ' + drops + '개 가격 내림 — 변동 탭에서 찜한 상품만 보기');
+        els.wishAlert.title = '변동 탭에서 찜한 상품만 보기';
       }
     }
   }
@@ -870,6 +905,15 @@
     return state.products.filter(function (p) { return p._price && p._price.direction === 'down' && !isLikelyOptionShift(p); }).length;
   }
 
+  function countDropsUp() {
+    return state.products.filter(function (p) { return p._price && p._price.direction === 'up' && !isLikelyOptionShift(p); }).length;
+  }
+
+  /** v12: 변동 탭 배지 — 가격 내린 상품 + 가격 오른 상품 합계 (옵션·수량 변동 의심 상품 제외) */
+  function countChanges() {
+    return countDrops() + countDropsUp();
+  }
+
   function countComparable() {
     return state.products.filter(function (p) { return p._price && p._price.series.length >= 2; }).length;
   }
@@ -897,7 +941,7 @@
     var counts = {
       goldbox: countGoldbox(),
       best: countBest(),
-      drops: countDrops(),
+      drops: countChanges(),
       all: state.products.length
     };
     Array.prototype.forEach.call(document.querySelectorAll('#mode-tabs .mode-btn'), function (btn) {
@@ -907,7 +951,7 @@
       if (c) c.textContent = String(counts[m] || 0);
     });
     if (els.sort && els.sort.options && els.sort.options.length) {
-      els.sort.options[0].textContent = state.mode === 'drops' ? '내림폭순' : '랭킹순';
+      els.sort.options[0].textContent = state.mode === 'drops' ? '변동폭순' : '랭킹순';
     }
   }
 
@@ -986,25 +1030,36 @@
     state.categoryLabels = labels;
   }
 
-  /* ───────────────────────── v11: 정규화 카테고리 필터 칩 (전체·내림 슬라이드) ───────────────────────── */
+  /* ───────────────────────── v11: 정규화 카테고리 필터 칩 (전체·변동 슬라이드) ───────────────────────── */
 
-  /** 정규화 카테고리 id(cat_*) 별 개수 — 현재 검색·모드 필터를 반영한 집계 */
+  /** 정규화 카테고리 id(cat_*) 별 개수 — 현재 검색·모드 필터를 반영한 집계.
+   *  v12: 변동 탭은 가격 내린 상품 + 가격 오른 상품을 함께 세어 탭 배지·결과 줄 합계와 맞춘다. */
   function pcatTabItems(mode) {
     var m = (mode && MODES.indexOf(mode) !== -1) ? mode : state.mode;
     if (m !== 'all' && m !== 'drops') return [];
     if (!state.coupangCategories || !state.coupangCategories.length) return [];
-    var base = filterProducts(state.products, {
-      mode: m,
-      query: state.query,
-      category: modeCategory(m),
-      rocketOnly: state.rocketOnly
-    });
+    var base;
     if (m === 'drops') {
-      base = base.filter(function (p) {
-        return !!(p._price && p._price.direction === 'down') && !isLikelyOptionShift(p);
+      var tokens = tokenize(state.query);
+      base = state.products.filter(function (p) {
+        var dir = p._price && p._price.direction;
+        if ((dir !== 'down' && dir !== 'up') || isLikelyOptionShift(p)) return false;
+        if (state.rocketOnly && !p.is_rocket) return false;
+        if (state.wishOnly && !isWished(p.id)) return false;
+        for (var i = 0; i < tokens.length; i++) {
+          if (p._hay.indexOf(tokens[i]) === -1) return false;
+        }
+        return true;
       });
+    } else {
+      base = filterProducts(state.products, {
+        mode: m,
+        query: state.query,
+        category: modeCategory(m),
+        rocketOnly: state.rocketOnly
+      });
+      if (state.wishOnly) base = base.filter(function (p) { return isWished(p.id); });
     }
-    if (state.wishOnly) base = base.filter(function (p) { return isWished(p.id); });
     var counts = {};
     base.forEach(function (p) {
       if (p.category) counts[p.category] = (counts[p.category] || 0) + 1;
@@ -1091,7 +1146,11 @@
     }
     if (m === 'best') {
       var b = relevantBest(p, m);
-      if (b) return { kind: 'best', rank: b.rank, label: b.label };
+      if (b) {
+        // v12: 베스트 전체 보기일 때만 '식품 1위'처럼 짧은 카테고리명을 붙인다(특정 카테고리 칩 선택 시 기존 1위~20위)
+        var cat = (modeCategory(m) === 'all') ? shortBestCategoryLabel(b.label) : '';
+        return { kind: 'best', rank: b.rank, label: b.label, cat: cat };
+      }
     }
     var r = state.popRanks[p.id];
     if (r) return { kind: 'pop', rank: r, label: '인기' };
@@ -1100,20 +1159,23 @@
 
   function appendRankRibbon(thumb, badge) {
     var ribbon = document.createElement('span');
+    var cat = (badge.kind === 'best' && badge.cat) ? (badge.cat + ' ') : '';
+    var catClass = cat ? ' rank-cat' : '';
     if (badge.kind === 'best' && badge.rank <= 3) {
-      ribbon.className = 'rank-ribbon rank-medal ' + MEDAL_CLASSES[badge.rank - 1];
+      ribbon.className = 'rank-ribbon rank-medal ' + MEDAL_CLASSES[badge.rank - 1] + catClass;
       var medal = badge.rank === 1 ? '🥇' : (badge.rank === 2 ? '🥈' : '🥉');
-      ribbon.textContent = medal + ' ' + badge.rank + '위';
+      ribbon.textContent = medal + ' ' + cat + badge.rank + '위';
     } else if (badge.kind === 'goldbox') {
       ribbon.className = 'rank-ribbon rank-goldbox';
       ribbon.textContent = '⚡ 골드박스 ' + badge.rank + '위';
     } else if (badge.kind === 'best') {
-      ribbon.className = 'rank-ribbon rank-best';
-      ribbon.textContent = '🏆 ' + badge.rank + '위';
+      ribbon.className = 'rank-ribbon rank-best' + catClass;
+      ribbon.textContent = '🏆 ' + cat + badge.rank + '위';
     } else {
       ribbon.className = 'rank-ribbon';
       ribbon.textContent = '인기 ' + badge.rank + '위';
     }
+    if (badge.kind === 'best' && badge.cat) ribbon.title = badge.label + ' 베스트 ' + badge.rank + '위';
     thumb.appendChild(ribbon);
   }
 
@@ -1879,15 +1941,26 @@
     els.collectingDesc.textContent = '관측 이력이 1개뿐이라 아직 비교할 수 없습니다. 하루 1번 가격을 기록해 다음 수집부터 비교합니다. (비교 가능 ' + comparable + '개)';
   }
 
+  /** v12: 변동 탭 결과 줄에 함께 보여 줄 오른 상품 개수 (현재 검색·카테고리·로켓·찜 필터 반영) */
+  function currentUpCount() {
+    return computeDropsUp().length;
+  }
+
   function describeResult(count, tokens) {
     var extra = state.rocketOnly ? ' (로켓배송만)' : '';
     if (tokens.length) return '‘' + state.query.trim() + '’ 검색 결과 ' + count + '개' + extra + (state.wishOnly ? ' · ❤️ 찜' : '');
     if (state.wishOnly) {
-      if (state.mode === 'drops') return '❤️ 찜한 상품 중 내림 ' + count + '개' + extra;
+      if (state.mode === 'drops') {
+        var wUp = currentUpCount();
+        return '❤️ 찜한 상품 중 가격 변동 ' + (count + wUp) + '개 (내림 ' + count + ' · 오름 ' + wUp + ')' + extra;
+      }
       return '❤️ 찜한 상품 ' + count + '개' + extra;
     }
     if (state.mode === 'goldbox') return '골드박스 특가 ' + count + '개' + extra;
-    if (state.mode === 'drops') return '가격 내린 상품 ' + count + '개' + extra;
+    if (state.mode === 'drops') {
+      var up = currentUpCount();
+      return '가격 변동 상품 ' + (count + up) + '개 (내림 ' + count + ' · 오름 ' + up + ')' + extra;
+    }
     if (state.mode === 'best') {
       if (state.category !== 'all') {
         return (state.categoryLabels[state.category] || state.category) + ' 베스트 랭킹 ' + count + '개' + extra;

@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#e8452c">
-  <title>픽랭크 PickRank — 쿠팡 골드박스 특가·베스트 랭킹·가격 내림·통합 검색</title>
-  <meta name="description" content="쿠팡 골드박스(매일 오전 7:30 갱신) 특가와 쿠팡 공식 카테고리(출산/유아동·식품·주방용품·생활용품·가전디지털) 베스트 랭킹, 키워드 인기상품, 매일 기록한 가격 이력으로 찾은 가격 내린 상품을 한눈에. 로컬 데이터에서 즉시 검색·필터·정렬하세요. 이 페이지는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.">
+  <title>픽랭크 PickRank — 쿠팡 골드박스 특가·베스트 랭킹·가격 변동·통합 검색</title>
+  <meta name="description" content="쿠팡 골드박스(매일 오전 7:30 갱신) 특가와 쿠팡 공식 카테고리(출산/유아동·식품·주방용품·생활용품·가전디지털) 베스트 랭킹, 키워드 인기상품, 매일 기록한 가격 이력으로 찾은 가격 변동 상품(내림·오름)을 한눈에. 로컬 데이터에서 즉시 검색·필터·정렬하세요. 이 페이지는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://rorobin0218.github.io/pickrank/">
 
   <!-- Open Graph / 공유 미리보기 -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="픽랭크 PickRank">
-  <meta property="og:title" content="픽랭크 PickRank — 쿠팡 골드박스 특가·베스트 랭킹·가격 내림·통합 검색">
-  <meta property="og:description" content="골드박스(매일 07:30 갱신) + 쿠팡 공식 카테고리 베스트 랭킹 + 키워드 인기상품 통합 검색 + 가격 내림 추적. 로켓배송만·가격 정렬 지원.">
+  <meta property="og:title" content="픽랭크 PickRank — 쿠팡 골드박스 특가·베스트 랭킹·가격 변동·통합 검색">
+  <meta property="og:description" content="골드박스(매일 07:30 갱신) + 쿠팡 공식 카테고리 베스트 랭킹 + 키워드 인기상품 통합 검색 + 가격 변동(내림·오름) 추적. 로켓배송만·가격 정렬 지원.">
   <meta property="og:url" content="https://rorobin0218.github.io/pickrank/">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary">
@@ -33,10 +33,10 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "픽랭크 PickRank",
-    "alternateName": "PickRank 쿠팡 골드박스·베스트 랭킹·가격 내림·통합 검색",
+    "alternateName": "PickRank 쿠팡 골드박스·베스트 랭킹·가격 변동·통합 검색",
     "url": "https://rorobin0218.github.io/pickrank/",
     "inLanguage": "ko-KR",
-    "description": "쿠팡 골드박스(매일 07:30 갱신), 쿠팡 공식 카테고리 베스트 랭킹, 키워드 인기상품, 가격 내린 상품을 즉시 검색하는 정적 웹사이트",
+    "description": "쿠팡 골드박스(매일 07:30 갱신), 쿠팡 공식 카테고리 베스트 랭킹, 키워드 인기상품, 가격 변동(내림·오름) 상품을 즉시 검색하는 정적 웹사이트",
     "potentialAction": {
       "@type": "SearchAction",
       "target": "https://rorobin0218.github.io/pickrank/?q={search_term_string}",
@@ -63,7 +63,7 @@
   </header>
 
   <main id="top">
-    <h1 class="sr-only">픽랭크 PickRank — 쿠팡 골드박스 특가·베스트 랭킹·가격 내림·통합 검색</h1>
+    <h1 class="sr-only">픽랭크 PickRank — 쿠팡 골드박스 특가·베스트 랭킹·가격 변동·통합 검색</h1>
 
     <div class="search-row">
       <form class="search-box" role="search" id="search-form">
@@ -97,7 +97,7 @@
       </button>
       <button type="button" class="mode-btn" role="tab" id="mode-tab-drops" data-mode="drops" aria-selected="false">
         <span class="mode-emoji" aria-hidden="true">🏷️</span>
-        <span class="mode-label">내림</span>
+        <span class="mode-label">변동</span>
         <span class="mode-count" id="mode-count-drops">0</span>
       </button>
       <button type="button" class="mode-btn" role="tab" id="mode-tab-all" data-mode="all" aria-selected="false">
@@ -112,7 +112,7 @@
       <nav class="tabs tabs-pcat" id="pcategory-tabs" role="tablist" aria-label="상품 카테고리 선택" hidden></nav>
     </section>
 
-    <!-- v7: 찜한 상품 가격 내림 알림 — 아주 얇은 1줄 칩 (내림 0개면 hidden) -->
+    <!-- v7: 찜한 상품 가격 내림 알림 — 아주 얇은 1줄 칩 (내림 0개면 hidden) · 클릭 시 변동 탭으로 이동 -->
     <div class="wish-alert-wrap" id="wish-alert-wrap" hidden>
       <button type="button" class="wish-alert" id="wish-alert"></button>
     </div>
@@ -215,7 +215,7 @@
     <section class="seo-foot" id="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">픽랭크 사용 안내</h2>
       <p class="seo-lead">
-        쿠팡 골드박스(매일 07:30 갱신) · 쿠팡 공식 카테고리 베스트 랭킹 · 키워드 인기상품 · 가격 내린 상품을 한곳에서 검색합니다.
+        쿠팡 골드박스(매일 07:30 갱신) · 쿠팡 공식 카테고리 베스트 랭킹 · 키워드 인기상품 · 가격 변동(내림·오름) 상품을 한곳에서 검색합니다.
         표시 가격은 마지막 확인 시점 기준이며, 쿠폰·특가에 따라 달라질 수 있습니다.
       </p>
 
@@ -239,6 +239,7 @@
             <p>
               쿠팡 파트너스 <strong>공식 bestcategories</strong> 응답을 그대로 순위로 보여줍니다(출산/유아동 1011, 식품 1012, 주방용품 1013,
               생활용품 1014, 가전디지털 1016). 1·2·3위는 <strong>금·은·동</strong> 배지로 강조합니다.
+              베스트 전체 보기에서는 카드 좌상단 순위 배지에 <strong>식품 1위·가전 3위</strong>처럼 짧은 카테고리명을 함께 표시합니다.
             </p>
             <p>
               베스트 목록에는 교차 카테고리 상품(예: 출산/유아동 순위에 생수)이 섞일 수 있고, 응답의 상품별 <code>categoryName</code>은
@@ -269,9 +270,9 @@
           </article>
 
           <article class="guide-card">
-            <h3>🏷️ 가격 내림 — 매일 기록한 가격 이력</h3>
+            <h3>🏷️ 가격 변동 — 매일 기록한 가격 이력</h3>
             <p>
-              상품 가격을 <strong>하루에 한 번</strong> 기록해 두고, 직전 기록가보다 내려간 상품을 <strong>내림폭 순</strong>으로 보여 줍니다.
+              상품 가격을 <strong>하루에 한 번</strong> 기록해 두고, 직전 기록가보다 내려간 상품(내림)과 올라간 상품(오름)을 <strong>변동폭 순</strong>으로 보여 줍니다.
               카드에는 가격 변동 배지(예: <code>▼ 2,720원 (-22.3%)</code>)와 <strong>미니 추세선</strong>이 함께 표시됩니다.
             </p>
             <p>
@@ -288,7 +289,7 @@
             </p>
             <p>
               직전 기록보다 <strong>±40% 이상</strong> 크게 달라진 상품은 같은 상품이라도 수량·묶음(옵션)이 바뀌었을 가능성이 커서,
-              가격 내림 목록과 역대 최저 배지·찜 내림 알림에서 빼고 <strong>⚠️ 옵션·수량 변동 확인 필요</strong> 섹션에 따로 모아 보여 줍니다.
+              가격 변동 목록과 역대 최저 배지·찜 내림 알림에서 빼고 <strong>⚠️ 옵션·수량 변동 확인 필요</strong> 섹션에 따로 모아 보여 줍니다.
               쿠팡 API 특성상 수량·옵션 변경으로 가격이 달라질 수 있어요.
             </p>
           </article>
@@ -297,12 +298,12 @@
         <h3 class="guide-sub">랭킹과 가격 표시 기준</h3>
         <ul class="guide-list">
           <li><strong>랭킹순</strong>은 판매량이 아니라, 모드별 공식 순위(골드박스 순위·베스트 카테고리 순위) 또는 통합 점수(골드박스 30~1점 + 베스트 20~1점 + 검색 노출 10~1점 합산)입니다.</li>
-          <li><strong>낮은가격순·높은가격순</strong>은 마지막 확인 시점의 표시 가격을 기준으로 정렬합니다. <strong>🏷️ 가격 내림</strong> 모드는 직전 기록가 대비 내림폭이 큰 순서입니다.</li>
+          <li><strong>낮은가격순·높은가격순</strong>은 마지막 확인 시점의 표시 가격을 기준으로 정렬합니다. <strong>🏷️ 변동</strong> 모드는 직전 기록가보다 내려간 상품(내림)과 올라간 상품(오름)을 각각 변동폭이 큰 순서로 보여 줍니다.</li>
           <li>가격이 이전 기록과 달라진 상품은 카드에 <strong>이전 가격</strong>과 변동률(%)을 함께 표시합니다.</li>
           <li><strong>가격 이력</strong>은 하루 1개 지점(같은 날 다시 확인하면 그날 마지막 가격으로 덮어쓰기)으로 최대 60일, 시간대별 관측은 최근 72시간·최대 16점까지 따로 보관합니다. 실제로 관측된 이전 가격만 표시하며, 없는 과거 가격을 만들어 넣지 않습니다.</li>
-          <li><strong>카테고리 필터</strong>는 쿠팡 상품 분류(categoryName 원문)를 정규화해 묶은 것으로, 전체·내림 탭의 두 번째 줄 칩에서 고를 수 있습니다. 이름이 같은 상품이 여러 개면 카드에 상품 ID 끝 4자리를 함께 표시합니다.</li>
+          <li><strong>카테고리 필터</strong>는 쿠팡 상품 분류(categoryName 원문)를 정규화해 묶은 것으로, 전체·변동 탭의 두 번째 줄 칩에서 고를 수 있습니다. 이름이 같은 상품이 여러 개면 카드에 상품 ID 끝 4자리를 함께 표시합니다.</li>
           <li><strong>이미지</strong>는 쿠팡 이미지 서버의 300×300 썸네일로 불러오고 화면에 들어올 때만 로드하며, 불러오지 못하면 카테고리 이모지와 ‘이미지 준비 중’ 자리표시를 보여 줍니다.</li>
-          <li><strong>❤️ 찜</strong>과 <strong>👁 최근 본 상품</strong>은 이 브라우저의 <code>localStorage</code>에만 저장되며 서버로 보내지 않습니다. 카드 우상단 하트로 찜하면 요약 줄의 <strong>❤️ 찜</strong> 칩으로 찜한 상품만 모아 볼 수 있고, 찜한 상품이 내려가면 상단에 <strong>가격 내림</strong> 알림 칩이 뜹니다.</li>
+          <li><strong>❤️ 찜</strong>과 <strong>👁 최근 본 상품</strong>은 이 브라우저의 <code>localStorage</code>에만 저장되며 서버로 보내지 않습니다. 카드 우상단 하트로 찜하면 요약 줄의 <strong>❤️ 찜</strong> 칩으로 찜한 상품만 모아 볼 수 있고, 찜한 상품이 내려가면 상단에 <strong>가격 내림</strong> 알림 칩이 뜨고, 그 칩을 누르면 <strong>변동</strong> 탭에서 찜한 상품만 모아 봅니다.</li>
           <li>검색창 아래 <strong>인기 검색어</strong> 칩은 현재 상품 데이터에서 실제로 결과가 있는 키워드만 표시합니다. 같은 칩을 다시 누르면 검색이 초기화됩니다.</li>
           <li>골드박스는 매일 오전 7:30(한국시간) 갱신되며, 사이트 데이터는 정기 갱신 일정에 따라 업데이트됩니다.</li>
           <li>모든 상품 링크는 쿠팡 파트너스 추적 링크이며, 링크를 통한 구매 시 일정액의 수수료가 발생할 수 있습니다.</li>
@@ -317,7 +318,7 @@
       가격·배송비·품절 여부는 실시간으로 변동될 수 있습니다. 표시 가격은 마지막 확인(<span id="footer-updated">–</span>) 기준이며,
       실제 구매 가격은 쿠팡 상품 페이지에서 최종 확인하세요.
     </p>
-    <p class="copyright">© 2026 픽랭크 PickRank · 골드박스·베스트 랭킹·가격 내림·통합 검색</p>
+    <p class="copyright">© 2026 픽랭크 PickRank · 골드박스·베스트 랭킹·가격 변동·통합 검색</p>
   </footer>
 
   <!-- v6: 앱 설치 안내 (iOS Safari·미지원 브라우저용 바텀시트) -->

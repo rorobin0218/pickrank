@@ -757,6 +757,18 @@ main {
   color: #2a1605;
 }
 
+/* v12: 베스트 전체 보기 — '식품 1위'·'가전 3위'처럼 카테고리명이 붙은 순위 리본 (한 줄 유지) */
+.rank-ribbon.rank-cat {
+  padding: 2px 7px;
+  font-size: 10px;
+  letter-spacing: -0.01em;
+}
+
+.rank-ribbon.rank-medal.rank-cat {
+  padding: 2px 7px;
+  font-size: 10.5px;
+}
+
 .card-body {
   display: flex;
   flex-direction: column;
