@@ -338,7 +338,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "4665612599",
@@ -394,7 +394,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9765657976",
@@ -506,7 +506,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1074470755",
@@ -562,7 +562,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9754805779",
@@ -623,7 +623,7 @@
       ],
       "category": "cat_sports",
       "category_label": "스포츠·레저",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9725928327",
@@ -747,7 +747,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8665916031",
@@ -803,7 +803,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "4618503633",
@@ -902,7 +902,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9254396859",
@@ -958,7 +958,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7548941405",
@@ -1014,7 +1014,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9389565227",
@@ -1070,7 +1070,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7727988637",
@@ -1114,7 +1114,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7746926863",
@@ -1170,7 +1170,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "5548273115",
@@ -1214,7 +1214,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9682171979",
@@ -1270,7 +1270,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6734473196",
@@ -1361,7 +1361,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "188227098",
@@ -1424,7 +1424,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8487406398",
@@ -1515,7 +1515,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1275124832",
@@ -1571,7 +1571,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1478827525",
@@ -1615,7 +1615,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1541104559",
@@ -1671,7 +1671,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9032104227",
@@ -1796,7 +1796,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9081602559",
@@ -1848,7 +1848,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9811735867",
@@ -2048,7 +2048,7 @@
       ],
       "category": "cat_sports",
       "category_label": "스포츠·레저",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "10000011597117",
@@ -2143,7 +2143,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9802904445",
@@ -2187,7 +2187,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "330529808",
@@ -2287,7 +2287,7 @@
       ],
       "category": "cat_travel",
       "category_label": "국내투어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "4792356812",
@@ -2343,7 +2343,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6671696651",
@@ -2394,7 +2394,7 @@
       ],
       "category": "cat_stationery",
       "category_label": "문구·사무용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "169280610",
@@ -2445,7 +2445,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7299719601",
@@ -2496,7 +2496,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "252301180",
@@ -2551,7 +2551,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7164345502",
@@ -2602,7 +2602,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8366355412",
@@ -2653,7 +2653,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7870430619",
@@ -2713,7 +2713,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "10000011573069",
@@ -2757,7 +2757,7 @@
       ],
       "category": "cat_travel",
       "category_label": "국내투어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8436897092",
@@ -2804,7 +2804,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8255612928",
@@ -2855,7 +2855,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9344838202",
@@ -2906,7 +2906,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9320256369",
@@ -2957,7 +2957,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9225706227",
@@ -3001,7 +3001,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9775319673",
@@ -3115,7 +3115,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8330725092",
@@ -3166,7 +3166,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6854321814",
@@ -3273,7 +3273,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7134558328",
@@ -3324,7 +3324,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6148344810",
@@ -3375,7 +3375,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6789548230",
@@ -3426,7 +3426,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8109253423",
@@ -3477,7 +3477,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7828230571",
@@ -3528,7 +3528,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9349360026",
@@ -3579,7 +3579,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8615130283",
@@ -3630,7 +3630,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "10000011613568",
@@ -3674,7 +3674,7 @@
       ],
       "category": "cat_travel",
       "category_label": "국내투어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6784715012",
@@ -3730,7 +3730,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9729244277",
@@ -3781,7 +3781,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9068696519",
@@ -3832,7 +3832,7 @@
       ],
       "category": "cat_stationery",
       "category_label": "문구·사무용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9535412530",
@@ -3883,7 +3883,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7742021454",
@@ -3934,7 +3934,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9100012426",
@@ -3996,7 +3996,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "19136228",
@@ -4052,7 +4052,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7852115435",
@@ -4103,7 +4103,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9597427089",
@@ -4154,7 +4154,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8082859174",
@@ -4205,7 +4205,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "4947594003",
@@ -4256,7 +4256,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9533628164",
@@ -4307,7 +4307,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9046858036",
@@ -4402,7 +4402,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8582731394",
@@ -4506,7 +4506,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "54610901",
@@ -4613,7 +4613,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7104553961",
@@ -4657,7 +4657,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9870100723",
@@ -4750,7 +4750,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8855226",
@@ -4801,7 +4801,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8461160534",
@@ -4852,7 +4852,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6011227725",
@@ -4903,7 +4903,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1232968322",
@@ -4950,7 +4950,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6595829212",
@@ -5001,7 +5001,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "220853174",
@@ -5052,7 +5052,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6429602575",
@@ -5103,7 +5103,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6697311797",
@@ -5154,7 +5154,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8609429313",
@@ -5205,7 +5205,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7300635644",
@@ -5256,7 +5256,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9784171988",
@@ -5303,7 +5303,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "4778232644",
@@ -5359,7 +5359,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9421454398",
@@ -5410,7 +5410,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8510780911",
@@ -5461,7 +5461,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8423368282",
@@ -5517,7 +5517,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7692925039",
@@ -5568,7 +5568,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9456947062",
@@ -5615,7 +5615,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7166913299",
@@ -5666,7 +5666,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9743071260",
@@ -5710,7 +5710,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8538107600",
@@ -5761,7 +5761,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7411095382",
@@ -5808,7 +5808,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8291072955",
@@ -5855,7 +5855,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8693615412",
@@ -5906,7 +5906,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8059755411",
@@ -5957,7 +5957,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8728996007",
@@ -6008,7 +6008,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7217658918",
@@ -6064,7 +6064,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8466035425",
@@ -6115,7 +6115,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9716531366",
@@ -6166,7 +6166,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9542460319",
@@ -6217,7 +6217,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "10000011612843",
@@ -6261,7 +6261,7 @@
       ],
       "category": "cat_travel",
       "category_label": "국내투어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "130180788",
@@ -6359,7 +6359,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "5471859034",
@@ -6410,7 +6410,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7692420278",
@@ -6461,7 +6461,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9643335",
@@ -6512,7 +6512,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8466035420",
@@ -6563,7 +6563,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7851681717",
@@ -6614,7 +6614,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8633754180",
@@ -6661,7 +6661,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9605643428",
@@ -6756,7 +6756,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8355778781",
@@ -6807,7 +6807,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7650005374",
@@ -6858,7 +6858,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8985301638",
@@ -6951,7 +6951,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9716550625",
@@ -7002,7 +7002,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8703221845",
@@ -7053,7 +7053,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8736843000",
@@ -7104,7 +7104,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9774427034",
@@ -7202,7 +7202,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9485367783",
@@ -7253,7 +7253,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8366713990",
@@ -7309,7 +7309,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9188221922",
@@ -7365,7 +7365,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1796918840",
@@ -7412,7 +7412,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8843930864",
@@ -7519,7 +7519,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9776206404",
@@ -7570,7 +7570,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9669032220",
@@ -7626,7 +7626,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9060004587",
@@ -7724,7 +7724,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1686971",
@@ -7775,7 +7775,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8059364752",
@@ -7878,7 +7878,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9405085004",
@@ -7934,7 +7934,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8019765127",
@@ -7990,7 +7990,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6258651182",
@@ -8046,7 +8046,7 @@
       ],
       "category": "cat_home",
       "category_label": "홈인테리어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8750529335",
@@ -8153,7 +8153,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6490426704",
@@ -8209,7 +8209,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "10000011612923",
@@ -8355,7 +8355,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8323957108",
@@ -8411,7 +8411,7 @@
       ],
       "category": "cat_health",
       "category_label": "헬스·건강식품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1730725229",
@@ -8467,7 +8467,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9046044472",
@@ -8523,7 +8523,7 @@
       ],
       "category": "cat_home",
       "category_label": "홈인테리어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7706232248",
@@ -8579,7 +8579,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6201953316",
@@ -8635,7 +8635,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9124369866",
@@ -8686,7 +8686,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7561006056",
@@ -8742,7 +8742,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9775766815",
@@ -8793,7 +8793,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "26148164",
@@ -8844,7 +8844,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7871935346",
@@ -8895,7 +8895,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "81009162",
@@ -9045,7 +9045,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1496474939",
@@ -9096,7 +9096,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9650958234",
@@ -9238,7 +9238,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8383043767",
@@ -9294,7 +9294,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8729115745",
@@ -9345,7 +9345,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6258651162",
@@ -9401,7 +9401,7 @@
       ],
       "category": "cat_home",
       "category_label": "홈인테리어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8596108828",
@@ -9452,7 +9452,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8474008747",
@@ -9503,7 +9503,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8966385345",
@@ -9559,7 +9559,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8486180796",
@@ -9666,7 +9666,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7463762390",
@@ -9722,7 +9722,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "2358299251",
@@ -9876,7 +9876,7 @@
       ],
       "category": "cat_health",
       "category_label": "헬스·건강식품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8966211034",
@@ -9932,7 +9932,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8327424192",
@@ -9988,7 +9988,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9287063502",
@@ -10039,7 +10039,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "4310015590",
@@ -10090,7 +10090,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8247891198",
@@ -10141,7 +10141,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8258156663",
@@ -10197,7 +10197,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9772459068",
@@ -10248,7 +10248,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7415163807",
@@ -10299,7 +10299,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8384438668",
@@ -10350,7 +10350,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9344126652",
@@ -10401,7 +10401,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6885129342",
@@ -10448,7 +10448,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6148740421",
@@ -10551,7 +10551,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "70019700",
@@ -10740,7 +10740,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8438619701",
@@ -10791,7 +10791,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8750333726",
@@ -10842,7 +10842,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9074364641",
@@ -10945,7 +10945,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7646360400",
@@ -11001,7 +11001,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8523182290",
@@ -11057,7 +11057,7 @@
       ],
       "category": "cat_home",
       "category_label": "홈인테리어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9754779968",
@@ -11113,7 +11113,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7655627394",
@@ -11169,7 +11169,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6224528154",
@@ -11272,7 +11272,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9079344777",
@@ -11328,7 +11328,7 @@
       ],
       "category": "cat_home",
       "category_label": "홈인테리어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8234329353",
@@ -11384,7 +11384,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7600674885",
@@ -11487,7 +11487,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6825492637",
@@ -11538,7 +11538,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8274844249",
@@ -11589,7 +11589,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8636591346",
@@ -11645,7 +11645,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "152998047",
@@ -11696,7 +11696,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8209850103",
@@ -11747,7 +11747,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8832081734",
@@ -11798,7 +11798,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7961497299",
@@ -11901,7 +11901,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "143905596",
@@ -12050,7 +12050,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9402707623",
@@ -12106,7 +12106,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "324788226",
@@ -12169,7 +12169,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8814734874",
@@ -12225,7 +12225,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "2878292",
@@ -12332,7 +12332,7 @@
       ],
       "category": "cat_home",
       "category_label": "홈인테리어",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9156272560",
@@ -12388,7 +12388,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7899895204",
@@ -12482,7 +12482,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9735083623",
@@ -12585,7 +12585,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9689594299",
@@ -12636,7 +12636,7 @@
       ],
       "category": "cat_toy",
       "category_label": "완구·취미",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9053412735",
@@ -12786,7 +12786,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6382734592",
@@ -12842,7 +12842,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9711461958",
@@ -12889,7 +12889,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8370702477",
@@ -12987,7 +12987,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8499349663",
@@ -13090,7 +13090,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8350616562",
@@ -13141,7 +13141,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8057228086",
@@ -13192,7 +13192,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9721889405",
@@ -13346,7 +13346,7 @@
       ],
       "category": "cat_sports",
       "category_label": "스포츠·레저",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8411082140",
@@ -13408,7 +13408,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9158214628",
@@ -13511,7 +13511,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "4342561586",
@@ -13562,7 +13562,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "5732864713",
@@ -13613,7 +13613,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8402506351",
@@ -13716,7 +13716,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9138353240",
@@ -13814,7 +13814,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8973741281",
@@ -14011,7 +14011,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6928054079",
@@ -14161,7 +14161,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9172341319",
@@ -14311,7 +14311,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9127088592",
@@ -14414,7 +14414,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8885725100",
@@ -14708,7 +14708,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8312748844",
@@ -14759,7 +14759,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8814784103",
@@ -14894,7 +14894,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9852618289",
@@ -15003,7 +15003,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8641935458",
@@ -15059,7 +15059,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9734552865",
@@ -15115,7 +15115,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9466023144",
@@ -15213,7 +15213,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9616144397",
@@ -15264,7 +15264,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "261192458",
@@ -15320,7 +15320,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8787064545",
@@ -15423,7 +15423,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6830320694",
@@ -15479,7 +15479,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7295770123",
@@ -15629,7 +15629,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9345792137",
@@ -15685,7 +15685,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9616340762",
@@ -15787,7 +15787,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9345786090",
@@ -15890,7 +15890,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8923990954",
@@ -15946,7 +15946,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9138748630",
@@ -16096,7 +16096,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7518100864",
@@ -16152,7 +16152,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6372322668",
@@ -16203,7 +16203,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1628630781",
@@ -16254,7 +16254,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9787215222",
@@ -16305,7 +16305,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8835239051",
@@ -16403,7 +16403,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9256900625",
@@ -16459,7 +16459,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "205065505",
@@ -16510,7 +16510,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9407932009",
@@ -16557,7 +16557,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "1354181605",
@@ -16608,7 +16608,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6726788381",
@@ -16659,7 +16659,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7689270513",
@@ -16715,7 +16715,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6615096004",
@@ -16771,7 +16771,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7066907732",
@@ -16822,7 +16822,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9088017324",
@@ -16929,7 +16929,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9838380829",
@@ -17027,7 +17027,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8005960495",
@@ -17083,7 +17083,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8421629273",
@@ -17190,7 +17190,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "62318395",
@@ -17246,7 +17246,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8653399396",
@@ -17302,7 +17302,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9636180670",
@@ -17405,7 +17405,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7427249606",
@@ -17456,7 +17456,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6996790657",
@@ -17518,7 +17518,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6177137139",
@@ -17569,7 +17569,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9081588126",
@@ -17620,7 +17620,7 @@
       ],
       "category": "cat_sports",
       "category_label": "스포츠·레저",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7310061586",
@@ -17671,7 +17671,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "2057731929",
@@ -17769,7 +17769,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9425934299",
@@ -17820,7 +17820,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9171562099",
@@ -17871,7 +17871,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7455919074",
@@ -17927,7 +17927,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8338838849",
@@ -18124,7 +18124,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9811613484",
@@ -18180,7 +18180,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9783148696",
@@ -18465,7 +18465,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9174027513",
@@ -18717,7 +18717,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "188117642",
@@ -18773,7 +18773,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9572397910",
@@ -18829,7 +18829,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "4548468621",
@@ -18928,7 +18928,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8181555076",
@@ -18984,7 +18984,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9826260050",
@@ -19087,7 +19087,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "4697181154",
@@ -19231,7 +19231,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8312735605",
@@ -19282,7 +19282,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8921579137",
@@ -19520,7 +19520,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7170134497",
@@ -19583,7 +19583,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9767960499",
@@ -19639,7 +19639,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8464317239",
@@ -19746,7 +19746,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9461140962",
@@ -19798,7 +19798,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8082654809",
@@ -19854,7 +19854,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9427713974",
@@ -19910,7 +19910,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6669636669",
@@ -20107,7 +20107,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8750155851",
@@ -20154,7 +20154,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9749071437",
@@ -20205,7 +20205,7 @@
       ],
       "category": "cat_toy",
       "category_label": "완구·취미",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9039184892",
@@ -20312,7 +20312,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7422500929",
@@ -20363,7 +20363,7 @@
       ],
       "category": "cat_pet",
       "category_label": "반려동물",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9801839540",
@@ -20419,7 +20419,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7105319153",
@@ -20466,7 +20466,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "2127827151",
@@ -20522,7 +20522,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8452461843",
@@ -20578,7 +20578,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6792297030",
@@ -20736,7 +20736,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8974056437",
@@ -20834,7 +20834,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "6786633262",
@@ -20885,7 +20885,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8137710437",
@@ -20936,7 +20936,7 @@
       ],
       "category": "cat_stationery",
       "category_label": "문구·사무용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9107675066",
@@ -21077,7 +21077,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9794561894",
@@ -21217,7 +21217,7 @@
       ],
       "category": "cat_beauty",
       "category_label": "뷰티",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8685879220",
@@ -21273,7 +21273,7 @@
       ],
       "category": "cat_baby",
       "category_label": "출산·유아",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9593995646",
@@ -21413,7 +21413,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8123566570",
@@ -21469,7 +21469,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9675170688",
@@ -21563,7 +21563,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7170156891",
@@ -21619,7 +21619,7 @@
       ],
       "category": "cat_kitchen",
       "category_label": "주방용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9341601738",
@@ -21675,7 +21675,7 @@
       ],
       "category": "cat_food",
       "category_label": "식품·로켓프레시",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9654554470",
@@ -21820,7 +21820,7 @@
       ],
       "category": "cat_fashion",
       "category_label": "패션·잡화",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9720333629",
@@ -22110,7 +22110,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9172107841",
@@ -22213,7 +22213,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "9183482617",
@@ -22363,7 +22363,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8328742287",
@@ -22513,7 +22513,7 @@
       ],
       "category": "cat_living",
       "category_label": "생활용품",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "8816536214",
@@ -22659,7 +22659,7 @@
       ],
       "category": "cat_tech",
       "category_label": "가전디지털",
-      "image_changed": true
+      "image_changed": false
     },
     {
       "id": "7941558764",
