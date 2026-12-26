@@ -2887,6 +2887,16 @@ body.sheet-open {
   pointer-events: none;
 }
 
+/* v16: 뒤로가기 종료 안내 토스트 — 하단 중앙 한 줄 알약형(390px 화면에서도 생략 없이 한 줄) */
+.toast.toast-back {
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100vw - 24px);
+  padding: 9px 16px;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
 .site-footer .schedule-note {
   margin: 8px auto 0;
   max-width: 760px;

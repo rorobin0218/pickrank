@@ -43,11 +43,18 @@
  * v14: API 추가 호출 0회 — 골드박스 카드 순위 리본 문구 정리.
  *     골드박스 카드 좌상단 리본을 '⚡ 골드박스 1위' 대신 '⚡ 골드박스 1'처럼 숫자 순서만 표시한다
  *     (판매 1위처럼 보이지 않게). 베스트 탭의 '식품 1위' 등 순위 리본은 그대로 유지.
+ * v16: API 추가 호출 0회 — 평소가 기준 · 변동 탭 정렬 확장 · 모바일 뒤로가기 UX.
+ *     (1) '평균가' → '평소가' — 극단값(일시 특가·가격 뻥튀기)에 흔들리지 않게 관측 30개 이상은 중앙값,
+ *         5~29개는 상·하위 20%를 뺀 절사평균, 3~4개는 중앙값, 2개는 두 값 평균으로 계산한다.
+ *     (2) 변동 탭 전용 정렬 6개 — 내림률 큰 순(기본)·인기순·내린 금액 큰 순·평소가 대비 저렴한 순·낮은 가격순·높은 가격순.
+ *         내림·오름·옵션 확인 섹션 모두 선택한 기준으로 정렬하고, 다른 탭은 기존 3개 정렬을 유지한다.
+ *     (3) 모바일 뒤로가기 — 모달(가격 추이·앱 설치 안내)이 열려 있으면 뒤로가기로 모달만 닫고,
+ *         기본 화면에서는 뒤로가기 1회에 '한 번 더 누르면 종료됩니다.' 토스트 2초, 2초 안에 다시 누르면 종료.
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
  *   best    : 🏆 베스트 랭킹 (쿠팡 공식 bestcategories 순위, 카테고리 필터)
- *   drops   : 🏷️ 가격 변동 (직전 기록가보다 내려간 상품 + 올라간 상품, 변동폭순 + 스파크라인)
+ *   drops   : 🏷️ 가격 변동 (직전 기록가보다 내려간 상품 + 올라간 상품, 기본 내림률 큰 순 + 스파크라인)
  *   all     : 🔎 전체 검색 (골드박스+베스트+키워드 통합 로컬 검색)
  */
 (function () {
@@ -55,6 +62,23 @@
 
   var DATA_URL = 'data/products.json';
   var SORTS = ['popular', 'price_asc', 'price_desc'];
+  /* v16: 변동 탭 전용 정렬 6개 (drops 모드에서만 노출) */
+  var DROPS_SORTS = ['drop_pct', 'popular', 'drop_won', 'usual_diff', 'price_asc', 'price_desc'];
+  var SORT_OPTIONS = {
+    default: [
+      { value: 'popular', label: '랭킹순' },
+      { value: 'price_asc', label: '낮은가격순' },
+      { value: 'price_desc', label: '높은가격순' }
+    ],
+    drops: [
+      { value: 'drop_pct', label: '내림률 큰 순' },
+      { value: 'popular', label: '인기순' },
+      { value: 'drop_won', label: '내린 금액 큰 순' },
+      { value: 'usual_diff', label: '평소가 대비 저렴한 순' },
+      { value: 'price_asc', label: '낮은 가격순' },
+      { value: 'price_desc', label: '높은 가격순' }
+    ]
+  };
   var MODES = ['goldbox', 'best', 'drops', 'all'];
   var SEARCH_LIMIT_HINT = 10;
   var GOLDBOX_SCORE_BASE = 30;
@@ -144,11 +168,36 @@
     return String(Math.round(v * 10) / 10);
   }
 
-  /** 평균가 대비 문구 — 양수면 현재가가 평균보다 저렴 */
-  function avgDiffText(diffPct) {
+  /** v16: 탭별 정렬 옵션·기본값 — 변동 탭만 6개(내림률 큰 순 기본), 나머지 탭은 3개(랭킹순 기본) */
+  function sortOptionsFor(mode) {
+    return mode === 'drops' ? SORT_OPTIONS.drops : SORT_OPTIONS.default;
+  }
+
+  function defaultSortFor(mode) {
+    return mode === 'drops' ? 'drop_pct' : 'popular';
+  }
+
+  function isValidSortFor(mode, sort) {
+    var list = mode === 'drops' ? DROPS_SORTS : SORTS;
+    return list.indexOf(sort) !== -1;
+  }
+
+  /** 평소가 대비 문구 — 양수면 현재가가 평소가보다 저렴 */
+  function usualDiffText(diffPct) {
     var v = Number(diffPct) || 0;
-    if (Math.abs(v) < 0.05) return '평균가와 같아요';
-    return '평균가 대비 ' + formatPct(v) + '% ' + (v > 0 ? '저렴' : '높음');
+    if (Math.abs(v) < 0.05) return '평소가와 같아요';
+    return '평소가 대비 ' + formatPct(v) + '% ' + (v > 0 ? '저렴' : '높음');
+  }
+  /* v16: 하위 호환 별칭(기존 이름으로 부르는 곳 대비) */
+  var avgDiffText = usualDiffText;
+
+  /** v16: 평소가 계산 방식 설명(툴팁·보조 안내용) */
+  function usualMethodText(method) {
+    if (method === 'median30') return '평소가: 관측 30회 이상 중앙값 기준';
+    if (method === 'trimmed') return '평소가: 상·하위 극단값 제외 절사평균 기준';
+    if (method === 'median') return '평소가: 관측 3~4회 중앙값 기준';
+    if (method === 'pair') return '평소가: 관측 2회 평균 기준';
+    return '';
   }
 
   function priceRangeOf(id) {
@@ -183,9 +232,60 @@
     return pad2(UPDATE_SLOTS[0][0]) + ':' + pad2(UPDATE_SLOTS[0][1]);
   }
 
-  /** v13: 가격 위치 게이지 계산 — 일별 관측 2점 이상 + 옵션 변동 의심 제외.
+  /** v16: 중앙값 — 오름차순 정렬된 배열 기준 */
+  function medianOfSorted(sorted) {
+    var n = sorted.length;
+    if (!n) return 0;
+    var mid = Math.floor(n / 2);
+    return (n % 2) ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  /** v16: 평소가 계산 — 일시 특가·가격 뻥튀기 같은 극단값에 흔들리지 않는 기준 가격.
+   *  - 관측 30개 이상: 중앙값 (median30)
+   *  - 관측 5~29개: 상·하위 각 20%(최소 1개)를 뺀 절사평균 (trimmed)
+   *  - 관측 3~4개: 중앙값 (median)
+   *  - 관측 2개: 두 값의 평균 (pair)
+   *  반환: { usual, count, method } (관측 2개 미만이면 null) */
+  function computeUsualPrice(values) {
+    if (!Array.isArray(values)) return null;
+    var arr = [];
+    values.forEach(function (v) {
+      var n = Number(v);
+      if (isFinite(n) && n > 0) arr.push(n);
+    });
+    if (arr.length < 2) return null;
+    arr.sort(function (a, b) { return a - b; });
+    var n = arr.length;
+    var method, usual;
+    if (n >= 30) {
+      method = 'median30';
+      usual = medianOfSorted(arr);
+    } else if (n >= 5) {
+      method = 'trimmed';
+      var k = Math.max(1, Math.floor(n * 0.2));
+      var rest = arr.slice(k, n - k);
+      if (!rest.length) {
+        usual = medianOfSorted(arr);
+      } else {
+        var s = 0;
+        rest.forEach(function (v) { s += v; });
+        usual = s / rest.length;
+      }
+    } else if (n >= 3) {
+      method = 'median';
+      usual = medianOfSorted(arr);
+    } else {
+      method = 'pair';
+      usual = (arr[0] + arr[1]) / 2;
+    }
+    return { usual: usual, count: n, method: method };
+  }
+
+  /** v16: 가격 위치 게이지 계산 — 일별 관측 2점 이상 + 옵션 변동 의심 제외.
    *  관측값만 사용(지어낸 과거 없음). posPct 0=역대 최저, 100=역대 최고.
-   *  avgDiffPct 양수=현재가가 평균보다 저렴, 음수=평균보다 높음. */
+   *  usual 은 극단값에 흔들리지 않는 '평소가'(computeUsualPrice).
+   *  usualDiffPct 양수=현재가가 평소가보다 저렴, 음수=평소가보다 높음.
+   *  usualPosPct 는 게이지 위 평소가 눈금 위치(0=최저, 100=최고). */
   function pricePosition(p) {
     if (!p) return null;
     if (isLikelyOptionShift(p)) return null;
@@ -199,28 +299,34 @@
       ? toNumber(p.prev_price, 0) : 0;
     if (series.length < 2 && prevObs > 0 && prevObs !== cur) series = [prevObs].concat(series);
     if (series.length < 2) return null;
-    var min = series[0], max = series[0], sum = 0;
+    var min = series[0], max = series[0];
     series.forEach(function (v) {
       if (v < min) min = v;
       if (v > max) max = v;
-      sum += v;
     });
-    var avg = sum / series.length;
     var flat = max === min;
     var posPct = flat ? 50 : ((cur - min) / (max - min)) * 100;
     posPct = Math.max(0, Math.min(100, posPct));
-    var avgPct = avg > 0 ? ((avg - cur) / avg) * 100 : 0;
-    var avgPosPct = flat ? 50 : ((avg - min) / (max - min)) * 100;
+    var usualInfo = computeUsualPrice(series);
+    var usualRaw = usualInfo ? usualInfo.usual : cur;
+    var usual = Math.round(usualRaw);
+    var usualPct = usualRaw > 0 ? ((usualRaw - cur) / usualRaw) * 100 : 0;
+    var usualPosPct = flat ? 50 : ((usualRaw - min) / (max - min)) * 100;
+    usualPosPct = Math.max(0, Math.min(100, usualPosPct));
     return {
       count: series.length,
       current: cur,
       min: min,
       max: max,
-      avg: Math.round(avg),
+      usual: usual,
+      avg: usual, // v16: 하위 호환(평균가 → 평소가)
       flat: flat,
       posPct: Math.round(posPct * 10) / 10,
-      avgPosPct: Math.round(avgPosPct * 10) / 10,
-      avgDiffPct: Math.round(avgPct * 10) / 10,
+      usualPosPct: Math.round(usualPosPct * 10) / 10,
+      usualDiffPct: Math.round(usualPct * 10) / 10,
+      usualMethod: usualInfo ? usualInfo.method : 'pair',
+      avgPosPct: Math.round(usualPosPct * 10) / 10,
+      avgDiffPct: Math.round(usualPct * 10) / 10,
       isLowest: cur <= min
     };
   }
@@ -366,10 +472,79 @@
     });
   }
 
+  /** v16: 변동 탭 정렬 — 내림·오름·옵션 확인 섹션 모두 선택한 기준으로 줄 세운다.
+   *  sort: drop_pct(기본) | popular | drop_won | usual_diff | price_asc | price_desc
+   *  - drop_pct  : 직전 기록 대비 변동률이 큰 순(내림 섹션은 내림률, 오름 섹션은 오름률), 동률 시 원화 변동액 큰 순
+   *  - drop_won  : 실제 빠진/오른 원화 금액이 큰 순(내림 섹션은 내린 금액, 오름 섹션은 오른 금액)
+   *  - usual_diff: 평소가 대비 저렴한 순(usualDiffPct 큰 순, 게이지 없는 상품은 뒤로)
+   *  - popular   : 픽랭크 통합 인기 점수(_pop) 순 */
+  function sortDropsItems(products, sort) {
+    var list = (products || []).slice();
+    var byName = function (a, b) {
+      return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    };
+    var priceOf = function (p) {
+      return (p.price === null || p.price === undefined) ? Number.MAX_SAFE_INTEGER : Number(p.price);
+    };
+    var tie = function (a, b) {
+      return ((b.is_rocket ? 1 : 0) - (a.is_rocket ? 1 : 0))
+        || (priceOf(a) - priceOf(b))
+        || byName(a, b);
+    };
+    var popTie = function (a, b) {
+      return ((b._pop || 0) - (a._pop || 0)) || tie(a, b);
+    };
+    var pctOf = function (p) { return Math.abs((p._price && p._price.price_change_pct) || 0); };
+    var wonOf = function (p) { return Math.abs((p._price && p._price.price_change) || 0); };
+    var usualDiff = function (p) {
+      var g = p._gauge;
+      return (g && typeof g.usualDiffPct === 'number') ? g.usualDiffPct : null;
+    };
+
+    if (sort === 'price_asc') {
+      list.sort(function (a, b) { return (priceOf(a) - priceOf(b)) || popTie(a, b); });
+      return list;
+    }
+    if (sort === 'price_desc') {
+      list.sort(function (a, b) {
+        var pa = (a.price === null || a.price === undefined) ? -1 : Number(a.price);
+        var pb = (b.price === null || b.price === undefined) ? -1 : Number(b.price);
+        return (pb - pa) || popTie(a, b);
+      });
+      return list;
+    }
+    if (sort === 'usual_diff') {
+      list.sort(function (a, b) {
+        var da = usualDiff(a), db = usualDiff(b);
+        if (da === null && db === null) return popTie(a, b);
+        if (da === null) return 1; // 게이지 없는 상품은 뒤로
+        if (db === null) return -1;
+        return (db - da) || popTie(a, b);
+      });
+      return list;
+    }
+    if (sort === 'popular') {
+      list.sort(popTie);
+      return list;
+    }
+    if (sort === 'drop_won') {
+      list.sort(function (a, b) {
+        return (wonOf(b) - wonOf(a)) || (pctOf(b) - pctOf(a)) || popTie(a, b);
+      });
+      return list;
+    }
+    // drop_pct(기본): 변동률 큰 순
+    list.sort(function (a, b) {
+      return (pctOf(b) - pctOf(a)) || (wonOf(b) - wonOf(a)) || popTie(a, b);
+    });
+    return list;
+  }
+
   function sortProducts(products, sort, ctx) {
     var c = ctx || {};
     var mode = MODES.indexOf(c.mode) !== -1 ? c.mode : 'all';
     var category = c.category || 'all';
+    if (mode === 'drops') return sortDropsItems(products, sort);
     var list = products.slice();
     var byName = function (a, b) {
       return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
@@ -398,14 +573,8 @@
       return list;
     }
 
-    // popular = 랭킹순 (모드별 공식 순위). drops 모드는 내림폭순.
-    if (mode === 'drops') {
-      var pctOf = function (p) { return (p._price && p._price.price_change_pct) || 0; };
-      var diffOf = function (p) { return Math.abs((p._price && p._price.price_change) || 0); };
-      list.sort(function (a, b) {
-        return (pctOf(a) - pctOf(b)) || (diffOf(b) - diffOf(a)) || tie(a, b);
-      });
-    } else if (mode === 'goldbox') {
+    // popular = 랭킹순 (모드별 공식 순위). drops 모드는 위 sortDropsItems에서 처리.
+    if (mode === 'goldbox') {
       var gbRank = function (p) { return p._goldbox ? p._goldbox.rank : Number.MAX_SAFE_INTEGER; };
       list.sort(function (a, b) { return (gbRank(a) - gbRank(b)) || tie(a, b); });
     } else if (mode === 'best' && category !== 'all') {
@@ -644,6 +813,13 @@
     sortProducts: sortProducts,
     buildPopularityRanks: buildPopularityRanks,
     normalizePriceHistory: normalizePriceHistory,
+    sortDropsItems: sortDropsItems,
+    SORTS: SORTS,
+    DROPS_SORTS: DROPS_SORTS,
+    sortOptionsFor: sortOptionsFor,
+    defaultSortFor: defaultSortFor,
+    isValidSortFor: isValidSortFor,
+    computeUsualPrice: computeUsualPrice,
     normalizeIntradayHistory: normalizeIntradayHistory,
     intradayPriceSeries: intradayPriceSeries,
     thumbUrl: thumbUrl,
@@ -663,6 +839,7 @@
     priceRangeOf: priceRangeOf,
     PRICE_RANGES: PRICE_RANGES,
     nextUpdateSlotText: nextUpdateSlotText,
+    usualDiffText: usualDiffText,
     avgDiffText: avgDiffText,
     formatPct: formatPct
   };
@@ -1030,12 +1207,125 @@
   }
 
   var toastTimer = 0;
-  function showToast(msg) {
+  var backToastTimer = 0;
+  function showToast(msg, duration) {
     if (!els.toast) return;
+    els.toast.classList.remove('toast-back');
+    window.clearTimeout(backToastTimer);
+    backToastTimer = 0;
     els.toast.textContent = msg;
     els.toast.hidden = false;
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { if (els.toast) els.toast.hidden = true; }, 2200);
+    toastTimer = window.setTimeout(function () { if (els.toast) els.toast.hidden = true; }, duration || 2200);
+  }
+
+  /* ───────────────────────── v16: 모바일 뒤로가기 UX ─────────────────────────
+   *  - 모달(가격 추이·앱 설치 안내)이 열리면 history entry를 1개 쌓고,
+   *    뒤로가기(popstate)에서는 모달만 닫는다(앱은 유지).
+   *  - 기본 화면에서 뒤로가기 1회 → '한 번 더 누르면 종료' 토스트 2초 + 가드 재푸시,
+   *    2초 안에 다시 누르면 가드 재푸시 없이 history.back()으로 이전 페이지/앱 종료.
+   *  - ×·배경·Esc로 직접 닫으면 쌓아 둔 모달 entry를 history.back() 1회로 정리한다. */
+  var BACK_EXIT_WINDOW_MS = 2000;
+  var BACK_TOAST_TEXT = '뒤로 버튼을 한 번 더 누르면 종료됩니다.';
+  var historyNav = {
+    modalKind: '',    // 'chart' | 'ios' — 현재 히스토리에 쌓아 둔 모달 state 종류
+    ignorePop: false, // 우리가 직접 history.back() 한 직후의 popstate 무시
+    ignorePopTimer: 0,
+    lastBackAt: 0
+  };
+
+  /** 페이지 진입 시 sentinel state({ pickrankGuard: true })를 1회 세워 뒤로가기 종료를 막는다 */
+  function setupBackGuard() {
+    try {
+      var st = history.state;
+      if (st && st.pickrankModal) {
+        // 모달이 열린 entry에서 새로고침된 경우 — 모달은 닫힌 상태로 시작하므로 현재 entry를 가드로 정규화
+        history.replaceState({ pickrankGuard: true }, '', location.href);
+        return;
+      }
+      if (st && st.pickrankGuard) return; // 이미 가드가 있으면 중복 push 금지
+      history.pushState({ pickrankGuard: true }, '', location.href);
+    } catch (e) { /* history 접근 불가(파일 직접 열기 등)면 무시 */ }
+  }
+
+  /** 모달 열림 — history entry를 1회 쌓는다 */
+  function pushModalHistory(kind) {
+    if (historyNav.modalKind) return;
+    try {
+      history.pushState({ pickrankModal: kind }, '', location.href);
+      historyNav.modalKind = kind;
+    } catch (e) { /* ignore */ }
+  }
+
+  /** 모달 직접 닫기(×·배경·Esc) — 우리가 쌓아 둔 모달 entry면 history.back() 1회로 정리 */
+  function releaseModalHistory() {
+    if (!historyNav.modalKind) return;
+    historyNav.modalKind = '';
+    historyNav.ignorePop = true;
+    window.clearTimeout(historyNav.ignorePopTimer);
+    historyNav.ignorePopTimer = window.setTimeout(function () { historyNav.ignorePop = false; }, 900);
+    try {
+      history.back();
+    } catch (e) {
+      historyNav.ignorePop = false;
+      window.clearTimeout(historyNav.ignorePopTimer);
+    }
+  }
+
+  function showBackToast() {
+    if (!els.toast) return;
+    window.clearTimeout(toastTimer);
+    els.toast.classList.add('toast-back');
+    els.toast.textContent = BACK_TOAST_TEXT;
+    els.toast.hidden = false;
+    window.clearTimeout(backToastTimer);
+    backToastTimer = window.setTimeout(hideBackToast, BACK_EXIT_WINDOW_MS);
+  }
+
+  function hideBackToast() {
+    window.clearTimeout(backToastTimer);
+    backToastTimer = 0;
+    if (!els.toast) return;
+    if (els.toast.classList.contains('toast-back')) {
+      els.toast.hidden = true;
+      els.toast.classList.remove('toast-back');
+    }
+  }
+
+  function pushBackGuard() {
+    try {
+      history.pushState({ pickrankGuard: true }, '', location.href);
+    } catch (e) { /* ignore */ }
+  }
+
+  function onPopState(ev) {
+    // 우리가 직접 history.back()한 직후의 popstate는 히스토리 정리용 — 화면은 그대로 둔다
+    if (historyNav.ignorePop) {
+      historyNav.ignorePop = false;
+      window.clearTimeout(historyNav.ignorePopTimer);
+      syncUrl();
+      return;
+    }
+    // 1) 모달이 열려 있으면 뒤로가기로 모달만 닫는다(앱 유지)
+    if (priceSheet.open || installSheet.open) {
+      historyNav.modalKind = '';
+      historyNav.lastBackAt = 0;
+      hideBackToast();
+      if (priceSheet.open) closePriceSheet({ fromHistory: true });
+      if (installSheet.open) closeInstallSheet({ fromHistory: true });
+      return;
+    }
+    // 2) 기본 화면에서 뒤로가기 — 2초 안에 한 번 더 누르면 가드 없이 한 번 더 뒤로(종료/이전 페이지)
+    var now = Date.now();
+    if (historyNav.lastBackAt && (now - historyNav.lastBackAt) < BACK_EXIT_WINDOW_MS) {
+      historyNav.lastBackAt = 0;
+      hideBackToast();
+      try { history.back(); } catch (e) { /* ignore */ }
+      return;
+    }
+    historyNav.lastBackAt = now;
+    showBackToast();
+    pushBackGuard(); // 가드를 다시 세워 첫 뒤로가기만으로는 앱이 꺼지지 않게 한다
   }
 
   /** v13: 상품 공유 링크 — 공개 주소 + ?pid=상품ID (바텀시트 자동 오픈) */
@@ -1258,9 +1548,26 @@
       var c = $('mode-count-' + m);
       if (c) c.textContent = String(counts[m] || 0);
     });
-    if (els.sort && els.sort.options && els.sort.options.length) {
-      els.sort.options[0].textContent = state.mode === 'drops' ? '변동폭순' : '랭킹순';
+    renderSortOptions();
+  }
+
+  /** v16: 변동 탭이면 정렬 6개, 다른 탭이면 3개로 옵션을 바꾸고 현재 정렬값을 선택한다 */
+  function renderSortOptions() {
+    if (!els.sort) return;
+    var opts = sortOptionsFor(state.mode);
+    var sig = state.mode + ':' + opts.map(function (o) { return o.value; }).join(',');
+    if (els.sort.dataset.sig !== sig) {
+      els.sort.textContent = '';
+      opts.forEach(function (o) {
+        var opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = o.label;
+        els.sort.appendChild(opt);
+      });
+      els.sort.dataset.sig = sig;
     }
+    if (!isValidSortFor(state.mode, state.sort)) state.sort = defaultSortFor(state.mode);
+    els.sort.value = state.sort;
   }
 
   /** 모드별 1줄 정보 칩 (v4: 긴 설명 배너 대신 작은 칩 1개) */
@@ -1648,7 +1955,7 @@
     wrap.setAttribute('role', 'img');
     wrap.setAttribute('aria-label',
       '역대 최저 ' + formatPrice(g.min) + ' ~ 역대 최고 ' + formatPrice(g.max) + ' 중 현재 ' + formatPrice(g.current)
-      + ' (' + Math.round(g.posPct) + '% 위치) · ' + avgDiffText(g.avgDiffPct));
+      + ' (' + Math.round(g.posPct) + '% 위치) · ' + usualDiffText(g.usualDiffPct));
     wrap.title = wrap.getAttribute('aria-label');
     var track = document.createElement('span');
     track.className = 'card-gauge-track';
@@ -1662,10 +1969,10 @@
     track.appendChild(dot);
     wrap.appendChild(track);
     var text = document.createElement('span');
-    var tone = Math.abs(g.avgDiffPct) < 0.05 ? 'same' : (g.avgDiffPct > 0 ? 'good' : 'high');
+    var tone = Math.abs(g.usualDiffPct) < 0.05 ? 'same' : (g.usualDiffPct > 0 ? 'good' : 'high');
     text.className = 'card-gauge-text ' + tone;
-    if (tone === 'same') text.textContent = '평균가 수준';
-    else text.textContent = '평균 대비 ' + formatPct(g.avgDiffPct) + '% ' + (tone === 'good' ? '저렴' : '높음');
+    if (tone === 'same') text.textContent = '평소가 수준';
+    else text.textContent = '평소가 대비 ' + formatPct(g.usualDiffPct) + '% ' + (tone === 'good' ? '저렴' : '높음');
     wrap.appendChild(text);
     return wrap;
   }
@@ -2114,7 +2421,7 @@
       return;
     }
     box.hidden = false;
-    var tone = (g.flat || Math.abs(g.avgDiffPct) < 0.05) ? 'same' : (g.avgDiffPct > 0 ? 'good' : 'high');
+    var tone = (g.flat || Math.abs(g.usualDiffPct) < 0.05) ? 'same' : (g.usualDiffPct > 0 ? 'good' : 'high');
 
     var head = document.createElement('div');
     head.className = 'price-gauge-head';
@@ -2123,7 +2430,7 @@
     title.textContent = '현재 가격 위치';
     var diff = document.createElement('span');
     diff.className = 'price-gauge-diff ' + tone;
-    diff.textContent = g.flat ? '관측 기간 내 가격 변동 없음' : avgDiffText(g.avgDiffPct);
+    diff.textContent = g.flat ? '관측 기간 내 가격 변동 없음' : usualDiffText(g.usualDiffPct);
     head.appendChild(title);
     head.appendChild(diff);
     box.appendChild(head);
@@ -2133,13 +2440,13 @@
     track.setAttribute('role', 'img');
     track.setAttribute('aria-label', '현재가 ' + formatPrice(g.current) + ' — 역대 최저 ' + formatPrice(g.min)
       + ', 역대 최고 ' + formatPrice(g.max) + ' 중 ' + Math.round(g.posPct) + '% 위치 · '
-      + (g.flat ? '가격 변동 없음' : avgDiffText(g.avgDiffPct)));
+      + (g.flat ? '가격 변동 없음' : usualDiffText(g.usualDiffPct)));
     var fill = document.createElement('span');
     fill.className = 'price-gauge-fill';
     fill.style.width = g.posPct + '%';
     var avgTick = document.createElement('span');
     avgTick.className = 'price-gauge-avg';
-    avgTick.style.left = g.avgPosPct + '%';
+    avgTick.style.left = g.usualPosPct + '%';
     var dot = document.createElement('span');
     dot.className = 'price-gauge-dot ' + tone;
     dot.style.left = g.posPct + '%';
@@ -2167,7 +2474,9 @@
     var note = document.createElement('p');
     note.className = 'price-gauge-note';
     var posText = g.flat ? '' : (g.posPct <= 0 ? ' · 현재가 최저점' : (g.posPct >= 100 ? ' · 현재가 최고점' : ' · 현재가 관측 범위의 ' + Math.round(g.posPct) + '% 지점'));
-    note.textContent = (shortDate(state.priceHistorySince) || '수집 시작') + '부터 모은 일별 관측 ' + g.count + '회 기준 · 평균가 ' + formatPrice(g.avg) + posText;
+    note.textContent = (shortDate(state.priceHistorySince) || '수집 시작') + '부터 모은 일별 관측 ' + g.count + '회 기준 · 평소가 ' + formatPrice(g.usual) + posText;
+    var methodNote = usualMethodText(g.usualMethod);
+    if (methodNote) note.title = methodNote;
     box.appendChild(note);
   }
 
@@ -2293,14 +2602,20 @@
       var vals = series.map(function (s) { return Number(s.p); });
       var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
       var total = vals.reduce(function (a, b) { return a + b; }, 0);
+      /* v16: '평균가' → '평소가' — 일별 관측 기준(computeUsualPrice)의 극단값에 흔들리지 않는 기준 가격.
+       *      일별 관측이 1개뿐이면 그 값을 그대로 보여 준다. */
+      var dailyVals = dailySeries.map(function (s) { return Number(s.p); });
+      var usualInfo = computeUsualPrice(dailyVals);
+      var usualVal = usualInfo ? Math.round(usualInfo.usual) : Math.round(total / vals.length);
       var items = [
-        ['최저가', formatPrice(lo)],
-        ['평균가', formatPrice(Math.round(total / vals.length))],
-        ['최고가', formatPrice(hi)]
+        ['최저가', formatPrice(lo), ''],
+        ['평소가', formatPrice(usualVal), usualMethodText(usualInfo ? usualInfo.method : '')],
+        ['최고가', formatPrice(hi), '']
       ];
       items.forEach(function (it) {
         var cell = document.createElement('div');
         cell.className = 'price-stat';
+        if (it[2]) cell.title = it[2];
         var lab = document.createElement('span');
         lab.className = 'price-stat-label';
         lab.textContent = it[0];
@@ -2368,6 +2683,7 @@
     priceSheet.el.hidden = false;
     priceSheet.open = true;
     document.body.classList.add('sheet-open');
+    pushModalHistory('chart'); // v16: 모달 entry를 1회 쌓아 두어 뒤로가기로 모달만 닫히게 한다
     syncUrl(); // v13: 열린 상품을 ?pid= 로 주소에 남겨 새로고침·링크 공유를 연결
     if (priceSheet.panel) {
       try { priceSheet.panel.focus({ preventScroll: true }); } catch (e) { priceSheet.panel.focus(); }
@@ -2376,8 +2692,10 @@
     if (priceSheet.points.length) selectChartPoint(priceSheet.points.length - 1);
   }
 
-  function closePriceSheet() {
+  /** opts.fromHistory: 뒤로가기(popstate)로 닫히는 경우 — 이미 이전 entry로 이동했으므로 history.back()을 다시 부르지 않는다 */
+  function closePriceSheet(opts) {
     if (!priceSheet.el || !priceSheet.open) return;
+    var fromHistory = !!(opts && opts.fromHistory);
     priceSheet.el.hidden = true;
     priceSheet.open = false;
     priceSheet.productId = null;
@@ -2388,6 +2706,7 @@
     if (lf && lf.focus) {
       try { lf.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     }
+    if (!fromHistory) releaseModalHistory(); // v16: ×·배경·Esc로 직접 닫으면 쌓아 둔 모달 entry 정리
   }
 
   function onPriceSheetKeydown(ev) {
@@ -2424,9 +2743,9 @@
     if (!priceSheet.el) return;
     priceSheet.panel = priceSheet.el.querySelector('.price-sheet-panel');
     var x = $('price-sheet-x');
-    if (x) x.addEventListener('click', closePriceSheet);
+    if (x) x.addEventListener('click', function () { closePriceSheet(); });
     Array.prototype.forEach.call(priceSheet.el.querySelectorAll('[data-price-close]'), function (node) {
-      node.addEventListener('click', closePriceSheet);
+      node.addEventListener('click', function () { closePriceSheet(); });
     });
     var cta = $('price-sheet-cta');
     if (cta) {
@@ -2607,15 +2926,8 @@
       }
       return true;
     });
-    if (state.sort === 'price_asc' || state.sort === 'price_desc') {
-      return sortProducts(list, state.sort, { mode: 'all', category: 'all' });
-    }
-    list.sort(function (a, b) {
-      var pa = Math.abs((a._price && a._price.price_change_pct) || 0);
-      var pb = Math.abs((b._price && b._price.price_change_pct) || 0);
-      return (pb - pa) || ((b._pop || 0) - (a._pop || 0)) || String(a.name || '').localeCompare(String(b.name || ''), 'ko');
-    });
-    return list;
+    // v16: 가격 오른 상품 섹션도 변동 탭에서 고른 정렬 기준을 그대로 적용한다
+    return sortDropsItems(list, state.sort);
   }
 
   /** v10: 옵션·수량 변동 확인 필요 목록 — ±40% 이상 급변·이미지 변경 상품. 검색·로켓·찜 필터를 함께 적용한다 */
@@ -2632,15 +2944,8 @@
       }
       return true;
     });
-    if (state.sort === 'price_asc' || state.sort === 'price_desc') {
-      return sortProducts(list, state.sort, { mode: 'all', category: 'all' });
-    }
-    list.sort(function (a, b) {
-      var pa = optionShiftPct(a);
-      var pb = optionShiftPct(b);
-      return (pb - pa) || ((b._pop || 0) - (a._pop || 0)) || String(a.name || '').localeCompare(String(b.name || ''), 'ko');
-    });
-    return list;
+    // v16: 옵션·수량 변동 확인 섹션도 변동 탭에서 고른 정렬 기준을 따른다(게이지 없는 상품은 usual_diff에서 뒤로)
+    return sortDropsItems(list, state.sort);
   }
 
   function renderOptionShifts() {
@@ -2834,7 +3139,8 @@
       if (state.query.trim()) sp.set('q', state.query.trim());
       if (state.category !== 'all') sp.set('cat', state.category);
       if (state.pcat !== 'all') sp.set('pcat', state.pcat);
-      if (state.sort !== 'popular') sp.set('sort', state.sort);
+      // v16: 탭별 기본 정렬(변동=내림률 큰 순 · 그 외=랭킹순)일 때만 주소에서 생략
+      if (state.sort !== defaultSortFor(state.mode)) sp.set('sort', state.sort);
       if (state.rocketOnly) sp.set('rocket', '1');
       if (state.wishOnly) sp.set('wish', '1');
       if (state.price !== 'all') sp.set('price', state.price); // v13
@@ -2842,7 +3148,8 @@
       if (priceSheet.open && priceSheet.productId) sp.set('pid', priceSheet.productId); // v13
       var qs = sp.toString();
       var base = location.pathname || '/';
-      history.replaceState(null, '', qs ? base + '?' + qs : base);
+      // v16: 현재 history entry의 state(가드·모달 state)를 보존한 채로 주소만 바꾼다
+      history.replaceState(history.state, '', qs ? base + '?' + qs : base);
     } catch (e) { /* file:// 등에서 history 접근이 막히면 무시 */ }
   }
 
@@ -2857,8 +3164,10 @@
       if (cat) state.category = cat;
       var pcat = sp.get('pcat');
       if (pcat) state.pcat = pcat;
+      // v16: 현재 탭에 없는 정렬값(예: 변동 밖에서 ?sort=drop_won)이면 안전하게 기본값으로 폴백
       var sort = sp.get('sort');
-      if (sort && SORTS.indexOf(sort) !== -1) state.sort = sort;
+      if (sort && isValidSortFor(state.mode, sort)) state.sort = sort;
+      else state.sort = defaultSortFor(state.mode);
       if (sp.get('rocket') === '1') state.rocketOnly = true;
       if (sp.get('wish') === '1') state.wishOnly = true;
       var price = sp.get('price'); // v13
@@ -2887,10 +3196,19 @@
   function setMode(mode, opts) {
     if (MODES.indexOf(mode) === -1 || state.mode === mode) return;
     var o = opts || {};
+    var prevMode = state.mode;
     state.mode = mode;
     state.category = 'all';
     state.pcat = 'all';
     state.dropsDir = 'all'; // v13: 모드 전환 시 방향 필터 초기화
+    // v16: 탭마다 정렬 옵션이 다르다 — 변동 탭에 들어올 때 이전 탭의 기본 정렬(랭킹순)이면
+    //      변동 탭 기본값(내림률 큰 순)으로, 나갈 때 변동 전용 정렬이면 랭킹순으로 안전하게 폴백
+    if (mode === 'drops') {
+      if (prevMode !== 'drops' && state.sort === defaultSortFor(prevMode)) state.sort = defaultSortFor('drops');
+      if (!isValidSortFor('drops', state.sort)) state.sort = defaultSortFor('drops');
+    } else if (!isValidSortFor(mode, state.sort)) {
+      state.sort = defaultSortFor(mode);
+    }
     pager.idx = MODES.indexOf(mode);
     syncUrl();
     renderModeTabs();
@@ -3159,11 +3477,11 @@
     state.price = 'all'; // v13
     state.dropsDir = 'all'; // v13
     state.rocketOnly = false;
-    state.sort = 'popular';
+    state.sort = defaultSortFor(state.mode); // v16: 현재 탭의 기본 정렬(변동=내림률 큰 순 · 그 외=랭킹순)
     state.wishOnly = false;
     els.input.value = '';
     els.rocket.checked = false;
-    els.sort.value = 'popular';
+    renderSortOptions();
     els.clear.hidden = true;
     syncUrl();
     renderTabs();
@@ -3269,13 +3587,15 @@
     state.recentQueries = loadRecentQueries(); // v13
 
     readUrlState();
+    setupBackGuard(); // v16: 뒤로가기 1회로 앱이 바로 꺼지지 않게 가드 entry를 세운다(이미 있으면 재사용)
+    window.addEventListener('popstate', onPopState);
     pager.idx = Math.max(0, MODES.indexOf(state.mode));
     markActiveSlide(state.mode);
     syncLegacyIds(state.mode);
     if (els.pagerTrack) els.pagerTrack.style.transform = pagerTransform(pager.idx, 0);
     els.input.value = state.query;
     els.rocket.checked = state.rocketOnly;
-    els.sort.value = state.sort;
+    renderSortOptions();
     els.clear.hidden = !state.query;
 
     Array.prototype.forEach.call(document.querySelectorAll('#mode-tabs .mode-btn'), function (btn) {
@@ -3432,14 +3752,17 @@
     installSheet.el.hidden = false;
     installSheet.open = true;
     document.body.classList.add('sheet-open');
+    pushModalHistory('ios'); // v16: 뒤로가기로 안내 모달만 닫히게 모달 entry를 1회 쌓는다
     var btn = $('install-sheet-close');
     if (btn && btn.focus) {
       try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); }
     }
   }
 
-  function closeInstallSheet() {
+  /** opts.fromHistory: 뒤로가기(popstate)로 닫히는 경우 — history.back()을 다시 부르지 않는다 */
+  function closeInstallSheet(opts) {
     if (!installSheet.el || !installSheet.open) return;
+    var fromHistory = !!(opts && opts.fromHistory);
     installSheet.el.hidden = true;
     installSheet.open = false;
     document.body.classList.remove('sheet-open');
@@ -3447,6 +3770,7 @@
     if (lf && lf.focus) {
       try { lf.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     }
+    if (!fromHistory) releaseModalHistory(); // v16: 직접 닫으면 쌓아 둔 모달 entry 정리
   }
 
   function setupPwa() {
@@ -3475,9 +3799,9 @@
 
     if (installSheet.el) {
       var closeBtn = $('install-sheet-close');
-      if (closeBtn) closeBtn.addEventListener('click', closeInstallSheet);
+      if (closeBtn) closeBtn.addEventListener('click', function () { closeInstallSheet(); });
       Array.prototype.forEach.call(installSheet.el.querySelectorAll('[data-install-close]'), function (node) {
-        node.addEventListener('click', closeInstallSheet);
+        node.addEventListener('click', function () { closeInstallSheet(); });
       });
       document.addEventListener('keydown', function (ev) {
         if (!installSheet.open) return;

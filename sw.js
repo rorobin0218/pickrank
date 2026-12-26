@@ -1,4 +1,4 @@
-/* 픽랭크 PickRank 서비스 워커 (v15)
+/* 픽랭크 PickRank 서비스 워커 (v16)
  *  - 정적 셸(index.html, styles.css, app.js, manifest.webmanifest, 아이콘): stale-while-revalidate
  *  - data/products.json: network-first — 온라인이면 항상 최신 가격을 먼저 받고, 오프라인일 때만 캐시 폴백
  *  - admin.html / admin.js / data/quota.json: 절대 캐시하지 않음(요청에 개입하지 않고 그대로 통과)
@@ -17,8 +17,10 @@
  *         하단 안내의 와우회원 전용·하루 특가·한정 수량·노출 순서 문구 반영을 위해 캐시 버전 올림
  *  - v15: ads-partners 리다이렉트 이미지 주소 228개를 최종 coupangcdn 주소로 해소한 데이터(products.json)와
  *         세타필 image_changed 오탐 정리 반영을 위해 캐시 버전 올림
+ *  - v16: '평소가' 계산(30일 이상 중앙값·30일 미만 절사평균/중앙값)·변동 탭 정렬 6개·모바일 뒤로가기 UX(모달만 닫기·두 번 눌러 종료)
+ *         반영을 위해 캐시 버전 올림
  */
-var VERSION = 'v15';
+var VERSION = 'v16';
 var SHELL_CACHE = 'pickrank-shell-' + VERSION;
 var DATA_CACHE = 'pickrank-data-' + VERSION;
 
