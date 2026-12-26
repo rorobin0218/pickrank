@@ -1910,6 +1910,57 @@ body.sheet-open {
   color: var(--accent-dark);
 }
 
+/* v10: 옵션·수량 변동 확인 필요(보조 섹션) */
+.drop-badge.option-shift {
+  background: #fff7e6;
+  color: #8a5a00;
+  border: 1px solid #f0d9a6;
+}
+
+.drops-opt {
+  margin-top: 16px;
+  padding: 10px 12px 6px;
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  border: 1px dashed var(--line-strong);
+}
+
+.drops-opt-summary {
+  margin: 0;
+  cursor: pointer;
+  list-style: none;
+  color: #8a5a00;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drops-opt-summary::-webkit-details-marker {
+  display: none;
+}
+
+.drops-opt-summary::after {
+  content: '▾';
+  margin-left: auto;
+  padding-left: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.drops-opt-box:not([open]) .drops-opt-summary {
+  margin-bottom: 0;
+}
+
+.drops-opt-box:not([open]) .drops-opt-summary::after {
+  content: '▸';
+}
+
+.drops-opt-desc {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
 @media (min-width: 640px) {
   .quick-chips,
   .recent-bar,
@@ -2164,6 +2215,12 @@ body.sheet-open {
   border: 1px solid #f0d28a;
 }
 
+.price-sheet-badge.option-shift {
+  background: #fff7e6;
+  color: #8a5a00;
+  border: 1px solid #f0d9a6;
+}
+
 .price-sheet-chart {
   position: relative;
   margin: 10px 0 4px;
@@ -2224,6 +2281,28 @@ body.sheet-open {
   font-weight: 600;
   line-height: 1.45;
   text-align: center;
+}
+
+.price-sheet-optiontip {
+  margin: 6px 0 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #fff7e6;
+  border: 1px solid #f0d9a6;
+  color: #7a4b00;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.price-sheet-api-note {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+  word-break: keep-all;
 }
 
 .price-sheet-stats {
