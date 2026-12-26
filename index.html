@@ -366,6 +366,35 @@
     </div>
   </div>
 
+  <!-- v9: 상품별 가격 추이 (모바일 바텀시트 · PC 중앙 모달) -->
+  <div class="price-sheet" id="price-sheet" hidden>
+    <div class="price-sheet-backdrop" data-price-close></div>
+    <div class="price-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="price-sheet-title" tabindex="-1">
+      <span class="price-sheet-handle" aria-hidden="true"></span>
+      <button type="button" class="price-sheet-x" id="price-sheet-x" aria-label="가격 추이 닫기">×</button>
+      <div class="price-sheet-scroll">
+        <div class="price-sheet-head">
+          <span class="price-sheet-thumb" id="price-sheet-thumb" aria-hidden="true"></span>
+          <div class="price-sheet-headtext">
+            <h2 class="price-sheet-title" id="price-sheet-title">가격 추이</h2>
+            <div class="price-sheet-pricerow">
+              <strong class="price-sheet-price" id="price-sheet-price"></strong>
+              <span class="price-sheet-badges" id="price-sheet-badges"></span>
+            </div>
+          </div>
+        </div>
+        <div class="price-sheet-chart" id="price-sheet-chart"></div>
+        <p class="price-sheet-note" id="price-sheet-note" hidden></p>
+        <div class="price-sheet-stats" id="price-sheet-stats"></div>
+        <h3 class="price-sheet-subtitle" id="price-sheet-hist-title">날짜별 기록</h3>
+        <ul class="price-hist" id="price-sheet-history"></ul>
+      </div>
+      <div class="price-sheet-foot">
+        <a class="price-sheet-cta" id="price-sheet-cta" href="#" target="_blank" rel="sponsored noopener noreferrer" aria-label="쿠팡에서 보기 (새 창)">쿠팡에서 보기 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js" defer></script>
 </body>
 </html>

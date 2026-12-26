@@ -14,6 +14,9 @@
  *     🏷️ 인기 검색어 칩(실제 결과가 있는 키워드만 동적 표시, 가로 스크롤)
  *     👁️ 최근 본 상품(pickrank_recent_v1, 최대 10개, 1줄 가로 스크롤 바)
  *     🏆 역대 최저 배지(price_history 2점 이상 + 현재가 <= 최솟값) · 🏷️ 내림 탭 '가격 오른 상품' 섹션
+ * v9: API 추가 호출 0회 — 기존 price_history 그대로 상품별 가격 추이를 크게 보는 바텀시트(PC 중앙 모달).
+ *     모든 카드의 초슬림 '📈' 추이 버튼 + 내림 탭 미니 그래프 박스 자체가 열기 버튼.
+ *     큰 SVG 그래프(점 탭/호버 시 날짜·가격 툴팁) · 최저/평균/최고 · 날짜별 기록 · 쿠팡에서 보기.
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
@@ -1026,7 +1029,7 @@
 
     var st = p._price;
     if (cardMode === 'drops') {
-      body.appendChild(createSparkBlock(st));
+      body.appendChild(createSparkBlock(st, p.id, p.name || ''));
     }
 
     var cta = document.createElement('a');
@@ -1040,7 +1043,28 @@
     arrow.setAttribute('aria-hidden', 'true');
     arrow.textContent = '→';
     cta.appendChild(arrow);
-    body.appendChild(cta);
+
+    /* v9: 같은 줄에 초슬림 '📈' 추이 버튼(아이콘만) — 카드 높이는 그대로, 캐러셀 스와이프 제외 대상 button */
+    var actions = document.createElement('div');
+    actions.className = 'card-actions';
+    actions.appendChild(cta);
+    var trendBtn = document.createElement('button');
+    trendBtn.type = 'button';
+    trendBtn.className = 'trend-btn';
+    trendBtn.setAttribute('aria-label', '가격 추이 크게 보기 — ' + (p.name || ''));
+    trendBtn.title = '가격 추이 크게 보기';
+    var trendIco = document.createElement('span');
+    trendIco.className = 'trend-ico';
+    trendIco.setAttribute('aria-hidden', 'true');
+    trendIco.textContent = '📈';
+    trendBtn.appendChild(trendIco);
+    trendBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openPriceSheet(p.id);
+    });
+    actions.appendChild(trendBtn);
+    body.appendChild(actions);
 
     card.appendChild(body);
 
@@ -1065,10 +1089,17 @@
     return card;
   }
 
-  /** 내림 배지·스파크라인 블록 (drops 모드 카드, 그리고 관측 점이 2개 이상인 카드) */
-  function createSparkBlock(st) {
-    var wrap = document.createElement('div');
-    wrap.className = 'spark-wrap';
+  /** 내림 배지·스파크라인 블록 (drops 모드 카드). v9: 박스 전체가 '가격 추이 크게 보기' 버튼 */
+  function createSparkBlock(st, productId, productName) {
+    var wrap = document.createElement('button');
+    wrap.type = 'button';
+    wrap.className = 'spark-wrap spark-btn';
+    wrap.setAttribute('aria-label', '가격 추이 크게 보기' + (productName ? ' — ' + productName : ''));
+    wrap.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openPriceSheet(productId);
+    });
     var series = (st && st.series) ? st.series : [];
     if (series.length >= 2) {
       var holder = document.createElement('span');
@@ -1086,6 +1117,12 @@
       days.textContent = '관측 ' + series.length + '회'
         + (st.history_count < 2 ? ' · 직전 관측가 포함' : '');
       wrap.appendChild(days);
+
+      var zoom = document.createElement('span');
+      zoom.className = 'spark-zoom';
+      zoom.setAttribute('aria-hidden', 'true');
+      zoom.textContent = '›';
+      wrap.appendChild(zoom);
     } else {
       var note = document.createElement('span');
       note.className = 'spark-collecting';
@@ -1093,6 +1130,394 @@
       wrap.appendChild(note);
     }
     return wrap;
+  }
+
+  /* ───────────────────────── v9: 상품별 가격 추이 바텀시트/모달 ───────────────────────── */
+
+  var priceSheet = { el: null, panel: null, open: false, lastFocus: null, productId: null, points: [], activeIdx: -1 };
+  var CHART_BOX = { w: 320, h: 190, l: 62, r: 14, t: 20, b: 32 };
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /**
+   * v9: 모달에 쓸 실제 관측 시리즈.
+   *   날짜별 price_history(같은 날짜는 마지막 값) + 현재가가 다르면 현재가,
+   *   관측이 1개뿐이고 실제 prev_price 가 다르면 '직전 관측'(prev: true)을 첫 점으로.
+   *   지어낸 점은 만들지 않는다.
+   */
+  function modalPriceSeries(p) {
+    if (!p) return [];
+    var cur = (p.price !== null && p.price !== undefined) ? Number(p.price) : 0;
+    if (!isFinite(cur) || cur <= 0) return [];
+    var hist = normalizePriceHistory(p.price_history);
+    var series = hist.map(function (h) { return { d: h.d, p: h.p, prev: false }; });
+    if (series.length === 0) {
+      series = [{ d: '', p: cur, prev: false }];
+    } else if (series[series.length - 1].p !== cur) {
+      series.push({ d: '', p: cur, prev: false });
+    }
+    if (series.length < 2) {
+      var prevObs = (p.prev_price !== null && p.prev_price !== undefined && p.prev_price !== '')
+        ? toNumber(p.prev_price, 0) : 0;
+      if (prevObs > 0 && prevObs !== cur) {
+        series = [{ d: '', p: prevObs, prev: true }].concat(series);
+      }
+    }
+    return series;
+  }
+
+  function chartDateText(pt, isLast) {
+    if (pt.prev) return '직전 관측';
+    if (pt.d) return pt.d;
+    return isLast ? '지금' : '';
+  }
+
+  function chartShortText(pt, isLast) {
+    if (pt.prev) return '직전';
+    return shortDate(pt.d) || (isLast ? '지금' : '');
+  }
+
+  /** v9: 큰 가격 추이 그래프 SVG(좌표·숫자만 문자열, 날짜 라벨은 이스케이프). 점 1개면 선 없이 점 하나만. */
+  function buildPriceChart(series, direction) {
+    var w = CHART_BOX.w, h = CHART_BOX.h, L = CHART_BOX.l, R = CHART_BOX.r, T = CHART_BOX.t, B = CHART_BOX.b;
+    var plotW = w - L - R, plotH = h - T - B;
+    var color = direction === 'down' ? '#0c7a4d' : (direction === 'up' ? '#c9371f' : '#667085');
+    var n = series.length;
+    var pts = series.map(function (s) { return Number(s.p); });
+    var min = Math.min.apply(null, pts), max = Math.max.apply(null, pts);
+    var span = max - min;
+    var coords = [];
+    var i;
+    if (n < 2) {
+      coords.push({ x: L + plotW / 2, y: T + plotH / 2 });
+    } else {
+      var step = plotW / (n - 1);
+      for (i = 0; i < n; i++) {
+        coords.push({
+          x: L + i * step,
+          y: span > 0 ? T + ((max - pts[i]) / span) * plotH : T + plotH / 2
+        });
+      }
+    }
+
+    var out = [];
+    out.push('<svg class="price-chart-svg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="가격 추이 그래프">');
+    out.push('<defs><linearGradient id="price-chart-fill" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="' + color + '" stop-opacity="0.22"></stop>'
+      + '<stop offset="100%" stop-color="' + color + '" stop-opacity="0.02"></stop></linearGradient></defs>');
+
+    /* 가로 안내선 · Y축 가격 라벨 (최대·중간·최소) */
+    var gridYs, gridLabels;
+    if (n < 2 || span === 0) {
+      gridYs = [T + plotH / 2];
+      gridLabels = [formatPrice(max)];
+    } else {
+      gridYs = [T, T + plotH / 2, T + plotH];
+      gridLabels = [formatPrice(max), formatPrice(Math.round((max + min) / 2)), formatPrice(min)];
+    }
+    for (i = 0; i < gridYs.length; i++) {
+      out.push('<line x1="' + L + '" y1="' + gridYs[i].toFixed(1) + '" x2="' + (L + plotW) + '" y2="' + gridYs[i].toFixed(1) + '" stroke="#e4e7ed" stroke-width="1" stroke-dasharray="3 3"></line>');
+      out.push('<text x="' + (L - 6) + '" y="' + (gridYs[i] + 3.2).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="#667085">' + escapeHtml(gridLabels[i]) + '</text>');
+    }
+
+    if (n >= 2) {
+      var poly = coords.map(function (c) { return c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' ');
+      var base = (T + plotH).toFixed(1);
+      var area = coords[0].x.toFixed(1) + ',' + base + ' ' + poly + ' ' + coords[n - 1].x.toFixed(1) + ',' + base;
+      out.push('<polygon points="' + area + '" fill="url(#price-chart-fill)"></polygon>');
+      out.push('<polyline points="' + poly + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>');
+    }
+
+    out.push('<line class="chart-guide" x1="0" y1="' + T + '" x2="0" y2="' + (T + plotH) + '" stroke="' + color + '" stroke-width="1" stroke-dasharray="2 3" opacity="0.45" visibility="hidden"></line>');
+
+    var points = [];
+    for (i = 0; i < n; i++) {
+      var isLast = i === n - 1;
+      var fullLabel = chartDateText(series[i], isLast);
+      var tipText = (fullLabel ? fullLabel + ' · ' : '') + formatPrice(pts[i]);
+      points.push({ x: coords[i].x, y: coords[i].y, label: tipText });
+      out.push('<g class="chart-point" data-idx="' + i + '" tabindex="0" role="button" aria-label="' + escapeHtml(tipText) + '">'
+        + '<circle class="chart-hit" cx="' + coords[i].x.toFixed(1) + '" cy="' + coords[i].y.toFixed(1) + '" r="14" fill="transparent"></circle>'
+        + '<circle class="chart-dot" cx="' + coords[i].x.toFixed(1) + '" cy="' + coords[i].y.toFixed(1) + '" r="' + (n < 2 ? 5 : 4) + '" fill="' + color + '" stroke="#fff" stroke-width="1.6"></circle>'
+        + '</g>');
+    }
+    out.push('<circle class="chart-active" cx="0" cy="0" r="6.5" fill="none" stroke="' + color + '" stroke-width="2" visibility="hidden"></circle>');
+
+    /* X축 날짜 라벨 — 4개 이하면 전부, 많으면 처음·가운데·끝 */
+    var labelIdx = [];
+    if (n <= 4) {
+      for (i = 0; i < n; i++) labelIdx.push(i);
+    } else {
+      labelIdx = [0, Math.floor((n - 1) / 2), n - 1];
+    }
+    for (i = 0; i < labelIdx.length; i++) {
+      var li = labelIdx[i];
+      var anchor = li === 0 ? 'start' : (li === n - 1 ? 'end' : 'middle');
+      var lx = Math.max(L, Math.min(L + plotW, coords[li].x));
+      out.push('<text x="' + lx.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="' + anchor + '" font-size="9.5" font-weight="600" fill="#667085">' + escapeHtml(chartShortText(series[li], li === n - 1)) + '</text>');
+    }
+    out.push('</svg>');
+    return { html: out.join(''), points: points };
+  }
+
+  function selectChartPoint(idx) {
+    var pts = priceSheet.points;
+    if (!pts || !pts[idx] || !priceSheet.el) return;
+    priceSheet.activeIdx = idx;
+    var svg = priceSheet.el.querySelector('.price-chart-svg');
+    if (!svg) return;
+    var p = pts[idx];
+    var active = svg.querySelector('.chart-active');
+    if (active) {
+      active.setAttribute('cx', p.x.toFixed(1));
+      active.setAttribute('cy', p.y.toFixed(1));
+      active.removeAttribute('visibility');
+    }
+    var guide = svg.querySelector('.chart-guide');
+    if (guide) {
+      guide.setAttribute('x1', p.x.toFixed(1));
+      guide.setAttribute('x2', p.x.toFixed(1));
+      guide.removeAttribute('visibility');
+    }
+    Array.prototype.forEach.call(svg.querySelectorAll('.chart-point'), function (g) {
+      g.classList.toggle('is-active', Number(g.getAttribute('data-idx')) === idx);
+    });
+    var tip = priceSheet.el.querySelector('.chart-tip');
+    if (tip) {
+      tip.hidden = false;
+      tip.textContent = p.label;
+      var leftPct = Math.max(17, Math.min(83, (p.x / CHART_BOX.w) * 100));
+      var topPct = (p.y / CHART_BOX.h) * 100;
+      tip.style.left = leftPct + '%';
+      if (topPct < 26) {
+        tip.style.top = topPct + '%';
+        tip.classList.add('below');
+      } else {
+        tip.style.top = topPct + '%';
+        tip.classList.remove('below');
+      }
+    }
+  }
+
+  function renderPriceSheet(p) {
+    if (!priceSheet.el) return;
+    var st = p._price || priceStats(p);
+    var series = modalPriceSeries(p);
+    var direction = st ? st.direction : null;
+    var chart = series.length ? buildPriceChart(series, direction) : { html: '', points: [] };
+    priceSheet.points = chart.points;
+    priceSheet.activeIdx = -1;
+
+    $('price-sheet-title').textContent = p.name || '상품';
+
+    var thumb = $('price-sheet-thumb');
+    thumb.textContent = '';
+    if (p.image) {
+      var img = document.createElement('img');
+      img.src = p.image;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.width = 52;
+      img.height = 52;
+      img.addEventListener('error', function () { thumb.textContent = '🛍️'; }, { once: true });
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = '🛍️';
+    }
+
+    $('price-sheet-price').textContent = formatPrice(p.price);
+
+    var badges = $('price-sheet-badges');
+    badges.textContent = '';
+    var change = priceChangeInfo(p);
+    if (change) {
+      var cb = document.createElement('span');
+      cb.className = 'price-sheet-badge ' + change.direction;
+      cb.textContent = (change.direction === 'down' ? '▼ ' : '▲ ')
+        + Math.abs(change.pct).toFixed(1) + '% ' + (change.direction === 'down' ? '내림' : '오름');
+      badges.appendChild(cb);
+    }
+    if (allTimeLow(p)) {
+      var lb = document.createElement('span');
+      lb.className = 'price-sheet-badge lowest';
+      lb.textContent = '🏆 역대 최저';
+      badges.appendChild(lb);
+    }
+
+    var chartEl = $('price-sheet-chart');
+    chartEl.textContent = '';
+    if (chart.html) {
+      chartEl.innerHTML = chart.html + '<div class="chart-tip" hidden></div>';
+      Array.prototype.forEach.call(chartEl.querySelectorAll('.chart-point'), function (g) {
+        var idx = Number(g.getAttribute('data-idx'));
+        g.addEventListener('click', function (ev) { ev.stopPropagation(); selectChartPoint(idx); });
+        g.addEventListener('mouseenter', function () { selectChartPoint(idx); });
+        g.addEventListener('focus', function () { selectChartPoint(idx); });
+        g.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectChartPoint(idx); }
+        });
+      });
+    } else {
+      var empty = document.createElement('p');
+      empty.className = 'price-sheet-empty';
+      empty.textContent = '가격 정보가 아직 없어요.';
+      chartEl.appendChild(empty);
+    }
+
+    var note = $('price-sheet-note');
+    var collecting = series.length < 2;
+    note.hidden = !collecting;
+    note.textContent = collecting ? '가격 기록을 모으는 중이에요 (하루 4회 자동 수집)' : '';
+
+    var statsEl = $('price-sheet-stats');
+    statsEl.textContent = '';
+    if (series.length) {
+      var vals = series.map(function (s) { return Number(s.p); });
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      var total = vals.reduce(function (a, b) { return a + b; }, 0);
+      var items = [
+        ['최저가', formatPrice(lo)],
+        ['평균가', formatPrice(Math.round(total / vals.length))],
+        ['최고가', formatPrice(hi)]
+      ];
+      items.forEach(function (it) {
+        var cell = document.createElement('div');
+        cell.className = 'price-stat';
+        var lab = document.createElement('span');
+        lab.className = 'price-stat-label';
+        lab.textContent = it[0];
+        var val = document.createElement('strong');
+        val.className = 'price-stat-value';
+        val.textContent = it[1];
+        cell.appendChild(lab);
+        cell.appendChild(val);
+        statsEl.appendChild(cell);
+      });
+    }
+
+    var histTitle = $('price-sheet-hist-title');
+    if (histTitle) histTitle.textContent = '날짜별 기록' + (series.length ? ' (' + series.length + '회)' : '');
+
+    var histEl = $('price-sheet-history');
+    histEl.textContent = '';
+    for (var i = series.length - 1; i >= 0; i--) {
+      var pt = series[i];
+      var li = document.createElement('li');
+      li.className = 'price-hist-row';
+      var date = document.createElement('span');
+      date.className = 'price-hist-date';
+      date.textContent = chartDateText(pt, i === series.length - 1) || '–';
+      var valEl = document.createElement('strong');
+      valEl.className = 'price-hist-price';
+      valEl.textContent = formatPrice(pt.p);
+      var delta = document.createElement('span');
+      delta.className = 'price-hist-delta';
+      if (i > 0) {
+        var prevP = Number(series[i - 1].p);
+        var diff = Number(pt.p) - prevP;
+        if (diff === 0) {
+          delta.classList.add('same');
+          delta.textContent = '변동 없음';
+        } else {
+          var pct = prevP > 0 ? Math.abs(diff / prevP * 100).toFixed(1) : '0.0';
+          delta.classList.add(diff < 0 ? 'down' : 'up');
+          delta.textContent = (diff < 0 ? '▼ ' : '▲ ') + formatPrice(Math.abs(diff))
+            + ' (' + (diff < 0 ? '-' : '+') + pct + '%)';
+        }
+      } else {
+        delta.classList.add('same');
+        delta.textContent = '첫 기록';
+      }
+      li.appendChild(date);
+      li.appendChild(valEl);
+      li.appendChild(delta);
+      histEl.appendChild(li);
+    }
+
+    var cta = $('price-sheet-cta');
+    cta.href = p.url || '#';
+    cta.setAttribute('aria-label', '쿠팡에서 보기 — ' + (p.name || '') + ' (새 창)');
+  }
+
+  function openPriceSheet(id) {
+    if (!priceSheet.el) return;
+    var p = productById(id);
+    if (!p) return;
+    priceSheet.productId = String(id);
+    priceSheet.lastFocus = document.activeElement;
+    renderPriceSheet(p);
+    priceSheet.el.hidden = false;
+    priceSheet.open = true;
+    document.body.classList.add('sheet-open');
+    if (priceSheet.panel) {
+      try { priceSheet.panel.focus({ preventScroll: true }); } catch (e) { priceSheet.panel.focus(); }
+    }
+    // 가장 최근 기록을 기본 선택해 날짜·가격을 바로 보여 준다
+    if (priceSheet.points.length) selectChartPoint(priceSheet.points.length - 1);
+  }
+
+  function closePriceSheet() {
+    if (!priceSheet.el || !priceSheet.open) return;
+    priceSheet.el.hidden = true;
+    priceSheet.open = false;
+    priceSheet.productId = null;
+    document.body.classList.remove('sheet-open');
+    var lf = priceSheet.lastFocus;
+    priceSheet.lastFocus = null;
+    if (lf && lf.focus) {
+      try { lf.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function onPriceSheetKeydown(ev) {
+    if (!priceSheet.open || !priceSheet.panel) return;
+    if (ev.key === 'Escape' || ev.key === 'Esc') {
+      ev.preventDefault();
+      closePriceSheet();
+      return;
+    }
+    if (ev.key !== 'Tab') return;
+    var focusables = Array.prototype.filter.call(
+      priceSheet.panel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      function (el) { return el.getClientRects().length > 0; }
+    );
+    if (!focusables.length) {
+      ev.preventDefault();
+      priceSheet.panel.focus();
+      return;
+    }
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    var active = document.activeElement;
+    if (ev.shiftKey && (active === first || active === priceSheet.panel)) {
+      ev.preventDefault();
+      last.focus();
+    } else if (!ev.shiftKey && active === last) {
+      ev.preventDefault();
+      first.focus();
+    }
+  }
+
+  function setupPriceSheet() {
+    priceSheet.el = $('price-sheet');
+    if (!priceSheet.el) return;
+    priceSheet.panel = priceSheet.el.querySelector('.price-sheet-panel');
+    var x = $('price-sheet-x');
+    if (x) x.addEventListener('click', closePriceSheet);
+    Array.prototype.forEach.call(priceSheet.el.querySelectorAll('[data-price-close]'), function (node) {
+      node.addEventListener('click', closePriceSheet);
+    });
+    var cta = $('price-sheet-cta');
+    if (cta) {
+      cta.addEventListener('click', function () {
+        if (priceSheet.productId) recordRecent(priceSheet.productId);
+      });
+    }
+    document.addEventListener('keydown', onPriceSheetKeydown);
   }
 
   /* ───────────────────────── 필터/렌더 ───────────────────────── */
@@ -1957,4 +2382,5 @@
     init();
   }
   setupPwa();
+  setupPriceSheet();
 })();
