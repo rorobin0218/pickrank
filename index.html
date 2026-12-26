@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#e8452c">
   <title>픽랭크 PickRank — 쿠팡 골드박스 특가·베스트 랭킹·가격 내림·통합 검색</title>
   <meta name="description" content="쿠팡 골드박스(매일 오전 7:30 갱신) 특가와 쿠팡 공식 카테고리(출산/유아동·식품·주방용품·생활용품·가전디지털) 베스트 랭킹, 키워드 인기상품, 매일 기록한 가격 이력으로 찾은 가격 내린 상품을 한눈에. 로컬 데이터에서 즉시 검색·필터·정렬하세요. 이 페이지는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.">
@@ -108,6 +109,7 @@
 
     <section class="controls" aria-label="카테고리 선택">
       <nav class="tabs" id="category-tabs" role="tablist" aria-label="카테고리 선택" hidden></nav>
+      <nav class="tabs tabs-pcat" id="pcategory-tabs" role="tablist" aria-label="상품 카테고리 선택" hidden></nav>
     </section>
 
     <!-- v7: 찜한 상품 가격 내림 알림 — 아주 얇은 1줄 칩 (내림 0개면 hidden) -->
@@ -273,6 +275,10 @@
               카드에는 가격 변동 배지(예: <code>▼ 2,720원 (-22.3%)</code>)와 <strong>미니 추세선</strong>이 함께 표시됩니다.
             </p>
             <p>
+              하루 4회 수집(07:40·12:30·18:30·22:30) 중 시간대별 특가 흐름은 <strong>최근 72시간 시간대별 이력</strong>에 따로 보관합니다.
+              상품의 <strong>📈 추이</strong> 버튼을 누르면 <strong>일별 기록 / 최근 시간대별</strong>을 전환해 볼 수 있습니다(시간대별 기록이 2개 이상 쌓인 상품부터).
+            </p>
+            <p>
               가격 이력은 <strong>2026-12-25</strong>부터 모으기 시작했으며, 관측 이력이 1개뿐인 상품은 추세를 지어내지 않고
               <strong>“가격 이력 수집 중”</strong>으로 표시합니다. 최대 60일까지 보관합니다.
             </p>
@@ -293,7 +299,9 @@
           <li><strong>랭킹순</strong>은 판매량이 아니라, 모드별 공식 순위(골드박스 순위·베스트 카테고리 순위) 또는 통합 점수(골드박스 30~1점 + 베스트 20~1점 + 검색 노출 10~1점 합산)입니다.</li>
           <li><strong>낮은가격순·높은가격순</strong>은 마지막 확인 시점의 표시 가격을 기준으로 정렬합니다. <strong>🏷️ 가격 내림</strong> 모드는 직전 기록가 대비 내림폭이 큰 순서입니다.</li>
           <li>가격이 이전 기록과 달라진 상품은 카드에 <strong>이전 가격</strong>과 변동률(%)을 함께 표시합니다.</li>
-          <li><strong>가격 이력</strong>은 하루 1개 지점(같은 날 다시 확인하면 그날 마지막 가격으로 덮어쓰기)으로 최대 60일 보관합니다. 실제로 관측된 이전 가격만 표시하며, 없는 과거 가격을 만들어 넣지 않습니다.</li>
+          <li><strong>가격 이력</strong>은 하루 1개 지점(같은 날 다시 확인하면 그날 마지막 가격으로 덮어쓰기)으로 최대 60일, 시간대별 관측은 최근 72시간·최대 16점까지 따로 보관합니다. 실제로 관측된 이전 가격만 표시하며, 없는 과거 가격을 만들어 넣지 않습니다.</li>
+          <li><strong>카테고리 필터</strong>는 쿠팡 상품 분류(categoryName 원문)를 정규화해 묶은 것으로, 전체·내림 탭의 두 번째 줄 칩에서 고를 수 있습니다. 이름이 같은 상품이 여러 개면 카드에 상품 ID 끝 4자리를 함께 표시합니다.</li>
+          <li><strong>이미지</strong>는 쿠팡 이미지 서버의 300×300 썸네일로 불러오고 화면에 들어올 때만 로드하며, 불러오지 못하면 카테고리 이모지와 ‘이미지 준비 중’ 자리표시를 보여 줍니다.</li>
           <li><strong>❤️ 찜</strong>과 <strong>👁 최근 본 상품</strong>은 이 브라우저의 <code>localStorage</code>에만 저장되며 서버로 보내지 않습니다. 카드 우상단 하트로 찜하면 요약 줄의 <strong>❤️ 찜</strong> 칩으로 찜한 상품만 모아 볼 수 있고, 찜한 상품이 내려가면 상단에 <strong>가격 내림</strong> 알림 칩이 뜹니다.</li>
           <li>검색창 아래 <strong>인기 검색어</strong> 칩은 현재 상품 데이터에서 실제로 결과가 있는 키워드만 표시합니다. 같은 칩을 다시 누르면 검색이 초기화됩니다.</li>
           <li>골드박스는 매일 오전 7:30(한국시간) 갱신되며, 사이트 데이터는 정기 갱신 일정에 따라 업데이트됩니다.</li>
@@ -399,6 +407,11 @@
             </div>
           </div>
         </div>
+        <div class="price-sheet-viewtoggle" id="price-sheet-viewtoggle" role="tablist" aria-label="가격 추이 보기 방식" hidden>
+          <button type="button" class="ps-view-btn" id="price-view-daily" role="tab" data-view="daily" aria-selected="true">일별 기록</button>
+          <button type="button" class="ps-view-btn" id="price-view-intraday" role="tab" data-view="intraday" aria-selected="false">최근 시간대별</button>
+        </div>
+        <p class="price-sheet-dupnote" id="price-sheet-dupnote" hidden></p>
         <div class="price-sheet-chart" id="price-sheet-chart"></div>
         <p class="price-sheet-note" id="price-sheet-note" hidden></p>
         <p class="price-sheet-optiontip" id="price-sheet-optiontip" hidden>⚠️ 수량·묶음이 바뀌어 가격이 크게 달라졌을 수 있어요.</p>
