@@ -1097,7 +1097,7 @@ body.sheet-open {
   }
 }
 
-/* ───────────── 가격 하락 배지 · 스파크라인 ───────────── */
+/* ───────────── 가격 내림 배지 · 스파크라인 ───────────── */
 
 .drop-badge {
   display: inline-flex;
@@ -1805,7 +1805,7 @@ body.sheet-open {
   color: var(--accent-dark);
 }
 
-/* 찜한 상품 가격 하락 알림 — 아주 얇은 1줄 칩 */
+/* 찜한 상품 가격 내림 알림 — 아주 얇은 1줄 칩 */
 .wish-alert-wrap {
   padding: 6px 16px 0;
   max-width: var(--maxw);
@@ -1880,7 +1880,7 @@ body.sheet-open {
   border: 1px solid #f0d28a;
 }
 
-/* 하락 탭 보완: 가격 하락 / 가격 변동(상승) 소제목 */
+/* 내림 탭 보완: 가격 내린 상품 / 가격 오른 상품 소제목 */
 .drops-sub {
   display: flex;
   align-items: center;

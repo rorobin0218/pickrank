@@ -10,15 +10,15 @@
  *     iOS Safari 등 beforeinstallprompt가 없는 환경에서도 헤더 '앱 설치' 버튼을 노출하고
  *     3단계 안내 바텀시트(공유 → 홈 화면에 추가 → 추가)를 띄운다.
  * v7: API 추가 호출 0회 — 전부 localStorage 클라이언트 처리.
- *     ❤️ 찜(관심상품, pickrank_wishlist_v1) + 찜 필터 칩 + 가격 하락 알림 칩
+ *     ❤️ 찜(관심상품, pickrank_wishlist_v1) + 찜 필터 칩 + 가격 내림 알림 칩
  *     🏷️ 인기 검색어 칩(실제 결과가 있는 키워드만 동적 표시, 가로 스크롤)
  *     👁️ 최근 본 상품(pickrank_recent_v1, 최대 10개, 1줄 가로 스크롤 바)
- *     🏆 역대 최저 배지(price_history 2점 이상 + 현재가 <= 최솟값) · 📉 하락 탭 '가격 변동' 섹션
+ *     🏆 역대 최저 배지(price_history 2점 이상 + 현재가 <= 최솟값) · 🏷️ 내림 탭 '가격 오른 상품' 섹션
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
  *   best    : 🏆 베스트 랭킹 (쿠팡 공식 bestcategories 순위, 카테고리 필터)
- *   drops   : 📉 가격 하락 (직전 기록가보다 내려간 상품, 하락률순 + 스파크라인)
+ *   drops   : 🏷️ 가격 내림 (직전 기록가보다 내려간 상품, 내림폭순 + 스파크라인)
  *   all     : 🔎 전체 검색 (골드박스+베스트+키워드 통합 로컬 검색)
  */
 (function () {
@@ -233,7 +233,7 @@
       return list;
     }
 
-    // popular = 랭킹순 (모드별 공식 순위). drops 모드는 하락률순.
+    // popular = 랭킹순 (모드별 공식 순위). drops 모드는 내림폭순.
     if (mode === 'drops') {
       var pctOf = function (p) { return (p._price && p._price.price_change_pct) || 0; };
       var diffOf = function (p) { return Math.abs((p._price && p._price.price_change) || 0); };
@@ -390,7 +390,7 @@
     return cur <= min;
   }
 
-  /** v7: 찜한 상품 가격 하락 판정 — 직전 관측가(prev_price)가 현재가보다 높거나 이력 기준 하락이면 true */
+  /** v7: 찜한 상품 가격 내림 판정 — 직전 관측가(prev_price)가 현재가보다 높거나 이력 기준 내림이면 true */
   function isPriceDrop(p) {
     if (!p) return false;
     if (p.prev_price !== null && p.prev_price !== undefined && p.prev_price !== '' && Number(p.prev_price) > Number(p.price)) return true;
@@ -528,8 +528,8 @@
     if (els.wishAlertWrap) {
       els.wishAlertWrap.hidden = drops === 0;
       if (drops > 0 && els.wishAlert) {
-        els.wishAlert.textContent = '❤️ 찜한 상품 ' + drops + '개 가격 하락!';
-        els.wishAlert.setAttribute('aria-label', '찜한 상품 ' + drops + '개 가격 하락 — 하락 탭에서 찜한 상품만 보기');
+        els.wishAlert.textContent = '❤️ 찜한 상품 ' + drops + '개 가격 내림!';
+        els.wishAlert.setAttribute('aria-label', '찜한 상품 ' + drops + '개 가격 내림 — 내림 탭에서 찜한 상품만 보기');
       }
     }
   }
@@ -578,7 +578,7 @@
     refreshWishUi();
   }
 
-  /** 찜한 상품 중 가격이 내린 상품만 하락 탭에서 모아 본다 */
+  /** 찜한 상품 중 가격이 내린 상품만 내림 탭에서 모아 본다 */
   function openDroppedWishes() {
     if (state.wishOnly && state.mode === 'drops') { setWishOnly(false); return; }
     if (droppedWishCount() === 0) return;
@@ -785,7 +785,7 @@
       if (c) c.textContent = String(counts[m] || 0);
     });
     if (els.sort && els.sort.options && els.sort.options.length) {
-      els.sort.options[0].textContent = state.mode === 'drops' ? '하락률순' : '랭킹순';
+      els.sort.options[0].textContent = state.mode === 'drops' ? '내림폭순' : '랭킹순';
     }
   }
 
@@ -960,7 +960,7 @@
     var body = document.createElement('div');
     body.className = 'card-body';
 
-    /* v4: 카드 안 군더더기는 빼고 — 순위 칩 · 로켓배송 · (하락 모드) 하락 배지만 남긴다 */
+    /* v4: 카드 안 군더더기는 빼고 — 순위 칩 · 로켓배송 · (내림 모드) 내림 배지만 남긴다 */
     var topline = document.createElement('div');
     topline.className = 'card-topline';
     if (p._goldbox && cardMode !== 'goldbox') topline.appendChild(createChip('chip-goldbox', '⚡ 골드박스'));
@@ -974,7 +974,7 @@
       var dropBadge = document.createElement('span');
       dropBadge.className = 'drop-badge ' + change.direction;
       dropBadge.textContent = (change.direction === 'down' ? '▼ ' : '▲ ')
-        + Math.abs(change.pct).toFixed(1) + '% ' + (change.direction === 'down' ? '하락' : '상승');
+        + Math.abs(change.pct).toFixed(1) + '% ' + (change.direction === 'down' ? '내림' : '오름');
       topline.appendChild(dropBadge);
     }
     if (p.is_rocket) topline.appendChild(createChip('chip-rocket', '🚀 로켓배송'));
@@ -1065,7 +1065,7 @@
     return card;
   }
 
-  /** 하락 배지·스파크라인 블록 (drops 모드 카드, 그리고 관측 점이 2개 이상인 카드) */
+  /** 내림 배지·스파크라인 블록 (drops 모드 카드, 그리고 관측 점이 2개 이상인 카드) */
   function createSparkBlock(st) {
     var wrap = document.createElement('div');
     wrap.className = 'spark-wrap';
@@ -1097,7 +1097,7 @@
 
   /* ───────────────────────── 필터/렌더 ───────────────────────── */
 
-  /** 가격 하락 모드 아래에 ‘가격 이력 수집 중’ 상품 수를 정직하게 표시한다. */
+  /** 가격 내림 모드 아래에 ‘가격 이력 수집 중’ 상품 수를 정직하게 표시한다. */
   function renderCollectingNote(tokenCount) {
     if (!els.collecting) return;
     var show = state.mode === 'drops' && !tokenCount;
@@ -1114,11 +1114,11 @@
     var extra = state.rocketOnly ? ' (로켓배송만)' : '';
     if (tokens.length) return '‘' + state.query.trim() + '’ 검색 결과 ' + count + '개' + extra + (state.wishOnly ? ' · ❤️ 찜' : '');
     if (state.wishOnly) {
-      if (state.mode === 'drops') return '❤️ 찜한 상품 중 하락 ' + count + '개' + extra;
+      if (state.mode === 'drops') return '❤️ 찜한 상품 중 내림 ' + count + '개' + extra;
       return '❤️ 찜한 상품 ' + count + '개' + extra;
     }
     if (state.mode === 'goldbox') return '골드박스 특가 ' + count + '개' + extra;
-    if (state.mode === 'drops') return '가격 하락 상품 ' + count + '개' + extra;
+    if (state.mode === 'drops') return '가격 내린 상품 ' + count + '개' + extra;
     if (state.mode === 'best') {
       if (state.category !== 'all') {
         return (state.categoryLabels[state.category] || state.category) + ' 베스트 랭킹 ' + count + '개' + extra;
@@ -1177,7 +1177,7 @@
     return sortProducts(filtered, state.sort, { mode: mode, category: category });
   }
 
-  /** v7: 하락 탭 보완 — 오른 상품(▲ 가격 변동) 목록. 검색·로켓·찜 필터를 함께 적용한다 */
+  /** v7: 내림 탭 보완 — 가격 오른 상품 목록. 검색·로켓·찜 필터를 함께 적용한다 */
   function computeDropsUp() {
     var tokens = tokenize(state.query);
     var list = state.products.filter(function (p) {
@@ -1230,8 +1230,8 @@
     if (mode === 'drops') {
       var upCount = renderDropsUp(list);
       if (list.length === 0 && upCount > 0 && !tokenize(state.query).length) {
-        if (s.emptyTitle) s.emptyTitle.textContent = '지금은 하락한 상품이 없습니다';
-        if (s.emptyDesc) s.emptyDesc.textContent = '아래 ▲ 가격 변동에서 오른 상품을 확인해 보세요.';
+        if (s.emptyTitle) s.emptyTitle.textContent = '지금은 가격이 내린 상품이 없습니다';
+        if (s.emptyDesc) s.emptyDesc.textContent = '아래 ‘가격 오른 상품’에서 확인해 보세요.';
       }
     }
     s.key = slideKey(mode);
