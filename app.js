@@ -50,6 +50,13 @@
  *         내림·오름·옵션 확인 섹션 모두 선택한 기준으로 정렬하고, 다른 탭은 기존 3개 정렬을 유지한다.
  *     (3) 모바일 뒤로가기 — 모달(가격 추이·앱 설치 안내)이 열려 있으면 뒤로가기로 모달만 닫고,
  *         기본 화면에서는 뒤로가기 1회에 '한 번 더 누르면 종료됩니다.' 토스트 2초, 2초 안에 다시 누르면 종료.
+ * v17: API 추가 호출 0회 — 배치 렌더링(무한 스크롤 + 더보기 버튼).
+ *     (1) 목록은 처음 48개만 그려 첫 화면을 빠르게 유지하고, 목록 하단 근처(센티널 IntersectionObserver
+ *         rootMargin 500px)에 닿거나 '더보기 (N개 남음)' 버튼을 누르면 48개씩 기존 카드 뒤에 이어 붙인다(전체 재렌더 없음).
+ *     (2) 검색·필터·정렬·탭·가격대·카테고리 전환 시 표시 개수를 48개로 초기화.
+ *         결과 개수·찜·가격대 필터 카운트·변동 탭 카운트·검색은 항상 전체 데이터 기준으로 동작한다.
+ *     (3) 48개 이하인 목록(골드박스·변동 등)은 센티널·버튼 없이 전부 표시하고, 모두 표시하면
+ *         '모든 상품을 표시했습니다.' 안내만 남긴다. 새로 붙인 카드의 data-src 이미지도 지연 로드 관찰에 바로 더한다.
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
@@ -80,6 +87,8 @@
     ]
   };
   var MODES = ['goldbox', 'best', 'drops', 'all'];
+  var PAGE_SIZE = 48; // v17: 초기 렌더·추가 로드 배치 크기(모바일 2열 24행 · PC 5열 약 10행)
+  var SENTINEL_MARGIN = '500px 0px'; // v17: 목록 하단 센티널이 이 거리 안에 들어오면 다음 배치를 준비
   var SEARCH_LIMIT_HINT = 10;
   var GOLDBOX_SCORE_BASE = 30;
   var BEST_SCORE_BASE = 20;
@@ -2841,16 +2850,200 @@
     Array.prototype.forEach.call(document.querySelectorAll('#pager-track .pager-slide'), function (slide) {
       var m = slide.dataset.mode;
       if (MODES.indexOf(m) === -1) return;
+      var grid = slide.querySelector('.product-grid');
       slides[m] = {
         slide: slide,
-        grid: slide.querySelector('.product-grid'),
+        grid: grid,
         empty: slide.querySelector('.empty-state'),
         emptyTitle: slide.querySelector('.empty-title'),
         emptyDesc: slide.querySelector('.empty-desc'),
         key: null,
-        count: 0
+        count: 0,
+        main: createPager('main:' + m, grid, m) // v17: 슬라이드 메인 목록 배치 렌더
       };
     });
+  }
+
+  /* ───────────────────────── v17: 배치 렌더링(무한 스크롤 + 더보기) ───────────────────────── */
+
+  var pagerOrder = [];          // v17: 모든 배치 렌더 그리드(슬라이드 메인 + 변동 탭 오름·옵션 섹션)
+  var dropsUpPager = null;      // v17: 변동 탭 '가격 오른 상품' 섹션
+  var dropsOptPager = null;     // v17: 변동 탭 '옵션·수량 변동 확인 필요' 섹션
+  var SENTINEL_IO = { observer: null };
+
+  /** v17: 목록 하단 센티널 관찰자 싱글턴(미지원 브라우저면 false → 더보기 버튼만 동작) */
+  function sentinelObserver() {
+    if (SENTINEL_IO.observer !== null) return SENTINEL_IO.observer;
+    if (typeof IntersectionObserver !== 'function') {
+      SENTINEL_IO.observer = false;
+      return false;
+    }
+    SENTINEL_IO.observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var p = entry.target.__pager;
+        if (!p || p.mode !== state.mode || p.sentinel.hidden) return;
+        loadMorePager(p);
+      });
+    }, { rootMargin: SENTINEL_MARGIN });
+    return SENTINEL_IO.observer;
+  }
+
+  /** v17: 그리드 바로 뒤에 센티널(1px)과 상태 줄·'더보기' 버튼을 만든다 */
+  function createPager(id, grid, mode) {
+    var pager = {
+      id: id, grid: grid, mode: mode,
+      list: [], rendered: 0, limit: PAGE_SIZE,
+      sentinel: null, foot: null, status: null, btn: null
+    };
+    if (!grid || !grid.parentNode) return pager;
+    var sentinel = document.createElement('div');
+    sentinel.className = 'load-more-sentinel';
+    sentinel.setAttribute('aria-hidden', 'true');
+    sentinel.hidden = true;
+    sentinel.__pager = pager;
+
+    var foot = document.createElement('div');
+    foot.className = 'load-more';
+    foot.hidden = true;
+    var status = document.createElement('span');
+    status.className = 'load-more-status';
+    status.setAttribute('aria-live', 'polite');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'load-more-btn';
+    btn.hidden = true;
+    btn.addEventListener('click', function () { loadMorePager(pager); });
+    foot.appendChild(status);
+    foot.appendChild(btn);
+
+    grid.parentNode.insertBefore(sentinel, grid.nextSibling);
+    grid.parentNode.insertBefore(foot, sentinel.nextSibling);
+
+    pager.sentinel = sentinel;
+    pager.foot = foot;
+    pager.status = status;
+    pager.btn = btn;
+    pagerOrder.push(pager);
+    return pager;
+  }
+
+  /** v17: 새로 붙인 카드의 data-src 이미지만 지연 로드 관찰에 더한다(기존 카드 관찰은 유지) */
+  function armCardImages(cards) {
+    if (!cards || !cards.length) return;
+    var ob = lazyImgObserver();
+    for (var i = 0; i < cards.length; i++) {
+      var imgs = cards[i].querySelectorAll('img[data-src]');
+      for (var j = 0; j < imgs.length; j++) {
+        var img = imgs[j];
+        if (img.dataset.loading === '1') continue;
+        if (!ob) loadLazyImg(img);
+        else ob.observe(img);
+      }
+    }
+  }
+
+  /** v17: pager.limit까지 남은 카드를 기존 카드 DOM 뒤에 이어 붙인다(전체 재렌더 없음) */
+  function appendPagerBatch(pager, arm) {
+    if (!pager || !pager.grid) return 0;
+    var target = Math.min(pager.list.length, pager.limit);
+    if (target <= pager.rendered) return 0;
+    var frag = document.createDocumentFragment();
+    var added = [];
+    for (var i = pager.rendered; i < target; i++) {
+      var card = createCard(pager.list[i], pager.mode);
+      added.push(card);
+      frag.appendChild(card);
+    }
+    pager.grid.appendChild(frag);
+    pager.rendered = target;
+    if (arm) armCardImages(added);
+    return added.length;
+  }
+
+  /** v17: 목록을 처음부터 다시 그리되 첫 배치(48개)만 붙인다 */
+  function resetPager(pager, list) {
+    if (!pager) return;
+    pager.list = list || [];
+    pager.rendered = 0;
+    pager.limit = PAGE_SIZE;
+    if (pager.grid) pager.grid.textContent = '';
+    appendPagerBatch(pager, pager.mode === state.mode);
+    updatePagerUi(pager);
+  }
+
+  /** v17: '더보기' 버튼·센티널·상태 문구 갱신 (48개 이하 목록은 센티널·버튼 없이 전부 표시) */
+  function updatePagerUi(pager) {
+    if (!pager || !pager.foot) return;
+    var total = pager.list.length;
+    var shown = pager.rendered;
+    var more = total - shown;
+    if (total <= PAGE_SIZE) {
+      pager.foot.hidden = true;
+      pager.btn.hidden = true;
+      pager.sentinel.hidden = true;
+      unobserveSentinel(pager);
+      return;
+    }
+    pager.foot.hidden = false;
+    pager.status.textContent = more > 0 ? (total + '개 중 ' + shown + '개 표시') : '모든 상품을 표시했습니다.';
+    if (more > 0) {
+      pager.btn.hidden = false;
+      pager.btn.textContent = '더보기 (' + more + '개 남음)';
+      pager.btn.setAttribute('aria-label', '더보기 — 남은 ' + more + '개 중 ' + Math.min(PAGE_SIZE, more) + '개 더 보기');
+      pager.sentinel.hidden = false;
+      observeSentinel(pager);
+    } else {
+      pager.btn.hidden = true;
+      pager.btn.textContent = '';
+      pager.sentinel.hidden = true;
+      unobserveSentinel(pager);
+    }
+  }
+
+  function observeSentinel(pager) {
+    if (!pager || !pager.sentinel || pager.mode !== state.mode) return;
+    var ob = sentinelObserver();
+    if (ob) ob.observe(pager.sentinel);
+  }
+
+  function unobserveSentinel(pager) {
+    if (!pager || !pager.sentinel) return;
+    var ob = SENTINEL_IO.observer;
+    if (ob) ob.unobserve(pager.sentinel);
+  }
+
+  /** v17: 활성 슬라이드의 센티널만 관찰한다(다른 탭·숨김 센티널은 해제) */
+  function armSentinelObservers(mode) {
+    var ob = sentinelObserver();
+    if (!ob) return;
+    for (var i = 0; i < pagerOrder.length; i++) {
+      var p = pagerOrder[i];
+      if (!p.sentinel) continue;
+      if (p.mode === mode && !p.sentinel.hidden) ob.observe(p.sentinel);
+      else ob.unobserve(p.sentinel);
+    }
+  }
+
+  /** v17: 48개씩 추가 렌더 (더보기 버튼 클릭 · 센티널 진입 공용) */
+  function loadMorePager(pager) {
+    if (!pager || !pager.grid) return false;
+    if (pager.rendered >= pager.list.length) { updatePagerUi(pager); return false; }
+    pager.limit = pager.rendered + PAGE_SIZE;
+    var added = appendPagerBatch(pager, pager.mode === state.mode);
+    updatePagerUi(pager);
+    if (pager.mode === state.mode) {
+      syncViewportHeight();
+      // v17: 화면이 아주 길거나 짧은 목록이라 센티널이 여전히 가까우면 다음 프레임에 이어서 채운다
+      window.requestAnimationFrame(function () { recheckSentinel(pager); });
+    }
+    return added > 0;
+  }
+
+  function recheckSentinel(pager) {
+    if (!pager || !pager.sentinel || pager.sentinel.hidden) return;
+    if (pager.mode !== state.mode || pager.rendered >= pager.list.length) return;
+    if (pager.sentinel.getBoundingClientRect().top < window.innerHeight + 500) loadMorePager(pager);
   }
 
   /** 슬라이드 안에서 적용할 카테고리 — 카테고리 칩은 현재 활성 모드에만 반영된다 */
@@ -2953,10 +3146,7 @@
     var items = computeOptionShifts();
     els.dropsOpt.hidden = items.length === 0;
     if (els.dropsOptCount) els.dropsOptCount.textContent = String(items.length);
-    els.dropsOptGrid.textContent = '';
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < items.length; i++) frag.appendChild(createCard(items[i], 'drops'));
-    els.dropsOptGrid.appendChild(frag);
+    resetPager(dropsOptPager, items); // v17: 첫 48개 배치 (+더보기)
     return items.length;
   }
 
@@ -2966,10 +3156,7 @@
     els.dropsUp.hidden = ups.length === 0;
     if (els.dropsUpCount) els.dropsUpCount.textContent = String(ups.length);
     if (els.dropsDownCount) els.dropsDownCount.textContent = String(downList.length);
-    els.dropsUpGrid.textContent = '';
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < ups.length; i++) frag.appendChild(createCard(ups[i], 'drops'));
-    els.dropsUpGrid.appendChild(frag);
+    resetPager(dropsUpPager, ups); // v17: 첫 48개 배치 (+더보기)
     return ups.length;
   }
 
@@ -2991,12 +3178,7 @@
     var s = slides[mode];
     if (!s) return 0;
     var list = computeList(mode);
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < list.length; i++) {
-      frag.appendChild(createCard(list[i], mode));
-    }
-    s.grid.textContent = '';
-    s.grid.appendChild(frag);
+    resetPager(s.main, list); // v17: 첫 48개만 먼저 그린다(결과 개수는 전체 list.length 그대로)
     s.empty.hidden = list.length > 0;
     if (s.emptyTitle) s.emptyTitle.textContent = '조건에 맞는 상품이 없습니다';
     if (s.emptyDesc) s.emptyDesc.textContent = '다른 검색어를 입력하거나, 카테고리를 ‘전체’로 바꿔 보세요.';
@@ -3018,10 +3200,10 @@
       } else {
         // v13: 방향 필터 중에는 반대 방향·옵션 변동 섹션을 숨기고 메인 목록만 보여 준다
         if (els.dropsUp) els.dropsUp.hidden = true;
-        if (els.dropsUpGrid) els.dropsUpGrid.textContent = '';
+        resetPager(dropsUpPager, []); // v17: 숨긴 섹션의 배치·더보기 상태도 비운다
         if (els.dropsUpCount) els.dropsUpCount.textContent = String(upLen);
         if (els.dropsOpt) els.dropsOpt.hidden = true;
-        if (els.dropsOptGrid) els.dropsOptGrid.textContent = '';
+        resetPager(dropsOptPager, []);
         if (els.dropsOptCount) els.dropsOptCount.textContent = String(computeOptionShifts().length);
         if (list.length === 0) {
           if (s.emptyTitle) s.emptyTitle.textContent = dir === 'up' ? '조건에 맞는 가격 오른 상품이 없습니다' : '조건에 맞는 가격 내린 상품이 없습니다';
@@ -3033,7 +3215,10 @@
     }
     s.key = slideKey(mode);
     s.count = list.length;
-    if (mode === state.mode) armSlideImages(s.slide); // v11: 활성 슬라이드만 이미지 지연 로드 시작
+    if (mode === state.mode) {
+      armSlideImages(s.slide); // v11: 활성 슬라이드만 이미지 지연 로드 시작
+      armSentinelObservers(mode); // v17: 활성 슬라이드의 하단 센티널만 관찰
+    }
     return list.length;
   }
 
@@ -3079,6 +3264,7 @@
     });
     // v11: 활성 슬라이드의 이미지만 관찰(비활성 슬라이드 이미지는 요청하지 않는다)
     if (slides[mode]) armSlideImages(slides[mode].slide);
+    armSentinelObservers(mode); // v17: 활성 슬라이드의 하단 센티널만 관찰
   }
 
   /** 뷰포트 높이를 지금 보이는 슬라이드 높이에 맞춘다(안 보이는 긴 슬라이드가 페이지 높이를 늘리지 않게) */
@@ -3247,7 +3433,7 @@
     drag: null
   };
 
-  var PAGER_BLOCKED_SELECTOR = 'input, select, textarea, button, .tabs, #category-tabs, .mode-switch, .search-row, .quick-chips, .recent-bar, .wish-alert-wrap, .list-bar, .controls, .seo-foot';
+  var PAGER_BLOCKED_SELECTOR = 'input, select, textarea, button, .tabs, #category-tabs, .mode-switch, .search-row, .quick-chips, .recent-bar, .wish-alert-wrap, .list-bar, .controls, .seo-foot, .load-more';
 
   function nowMs() {
     return (window.performance && performance.now) ? performance.now() : Date.now();
@@ -3579,6 +3765,9 @@
     };
 
     collectSlides();
+    // v17: 변동 탭의 '가격 오른 상품'·'옵션 확인' 섹션도 같은 배치 렌더(48개 + 더보기)를 쓴다
+    dropsUpPager = createPager('drops-up', els.dropsUpGrid, 'drops');
+    dropsOptPager = createPager('drops-opt', els.dropsOptGrid, 'drops');
     setupPager();
     setupToTop();
 
