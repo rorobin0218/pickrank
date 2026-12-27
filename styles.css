@@ -1978,6 +1978,13 @@ body.sheet-open {
   border: 1px solid #f0d28a;
 }
 
+/* v19: ⏳ 최근 미노출 배지 — 7일 이상 순위·검색에 보이지 않은 상품(중립 회색/베이지) */
+.chip-stale {
+  background: #f1efea;
+  color: #5b554a;
+  border: 1px solid #d9d3c7;
+}
+
 /* 내림 탭 보완: 가격 내린 상품 / 가격 오른 상품 소제목 */
 .drops-sub {
   display: flex;
@@ -2331,6 +2338,13 @@ body.sheet-open {
   border: 1px solid #f0d9a6;
 }
 
+/* v19: ⏳ 최근 미노출 · 쿠팡에서 재고 확인 배지(중립 회색/베이지) */
+.price-sheet-badge.stale {
+  background: #f1efea;
+  color: #5b554a;
+  border: 1px solid #d9d3c7;
+}
+
 .price-sheet-chart {
   position: relative;
   margin: 10px 0 4px;
@@ -2443,6 +2457,21 @@ body.sheet-open {
   font-weight: 600;
   line-height: 1.45;
   text-align: center;
+}
+
+/* v19: 7일 이상 미노출 안내 1줄 */
+.price-sheet-staletip {
+  margin: 6px 0 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f7f5f0;
+  border: 1px solid #d9d3c7;
+  color: #5b554a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
 }
 
 .price-sheet-api-note {

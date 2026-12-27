@@ -1,4 +1,4 @@
-/* 픽랭크 PickRank 서비스 워커 (v18)
+/* 픽랭크 PickRank 서비스 워커 (v19)
  *  - 정적 셸(index.html, styles.css, app.js, manifest.webmanifest, 아이콘): stale-while-revalidate
  *  - data/products.json: network-first — 온라인이면 항상 최신 가격을 먼저 받고, 오프라인일 때만 캐시 폴백
  *  - admin.html / admin.js / data/quota.json: 절대 캐시하지 않음(요청에 개입하지 않고 그대로 통과)
@@ -23,8 +23,10 @@
  *         반영을 위해 캐시 버전 올림
  *  - v18: 🏆 역대 최저 배지 기준 강화(가격이 한 번도 변하지 않은 flat 상품 제외 — 관측 이력 중 현재가보다
  *         높은 가격이 있었을 때만 배지 표시, allTimeLow·pricePosition.isLowest) 반영을 위해 캐시 버전 올림
+ *  - v19: 7일 이상 미노출 상품 숨김(삭제 X · 기본 목록·랭킹에서만 제외, 검색·찜·공유 링크에서는
+ *         '⏳ 최근 미노출' 배지·안내와 함께 가격 추이 이력 유지) 반영을 위해 캐시 버전 올림
  */
-var VERSION = 'v18';
+var VERSION = 'v19';
 var SHELL_CACHE = 'pickrank-shell-' + VERSION;
 var DATA_CACHE = 'pickrank-data-' + VERSION;
 

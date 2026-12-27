@@ -62,6 +62,16 @@
  *     관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때(cur < 최댓값)만 '역대 최저'로 인정한다
  *     (allTimeLow · pricePosition.isLowest). 옵션 변동 의심 제외(isLikelyOptionShift)는 그대로 유지.
  *     가격 추이 바텀시트의 flat 상품 안내('관측 기간 내 가격 변동 없음', '현재가 최저점' 생략)는 기존 그대로.
+ * v19: API 추가 호출 0회 — 7일 이상 미노출 상품 숨김(삭제 X · 가격 추이 유지).
+ *     (1) last_seen이 데이터 기준 시각(updated_at, 없으면 현재 시각)보다 7일(7 × 24h) 이상 이전인 상품(isStaleProduct)은
+ *         데이터에서 지우지 않고 기본 목록·랭킹(골드박스·베스트·변동·전체 검색어 없을 때)에서만 숨긴다.
+ *         키워드 로테이션(24시간 주기)은 정상 범위라 7일 미만은 미노출로 보지 않는다.
+ *     (2) 검색어 입력 시·찜 보기·공유 링크(?pid=)로 볼 때는 그대로 표시하되, 카드에는 '⏳ 최근 미노출' 칩,
+ *         가격 추이 바텀시트에는 '⏳ 최근 미노출 · 쿠팡에서 재고 확인' 배지와
+ *         '최근 7일 이상 순위·검색에서 보이지 않았어요. 품절 여부와 가격은 쿠팡에서 직접 확인해 주세요.' 안내 1줄을 붙이고
+ *         가격 추이 그래프·이력은 그대로 유지한다.
+ *     (3) 다시 수집에서 잡혀 last_seen이 최신으로 갱신되면 아무 수동 작업 없이 자동으로 기본 목록에 돌아온다.
+ *         (쿠팡 파트너스 API에는 품절 필드가 없어 '품절 확정'처럼 표기하지 않는다.)
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
@@ -93,6 +103,11 @@
   };
   var MODES = ['goldbox', 'best', 'drops', 'all'];
   var PAGE_SIZE = 48; // v17: 초기 렌더·추가 로드 배치 크기(모바일 2열 24행 · PC 5열 약 10행)
+  /* v19: 7일 이상 미노출 판정 기준 — last_seen이 데이터 기준 시각보다 이만큼 이상 이전이면 기본 목록에서 숨긴다 */
+  var STALE_DAYS = 7;
+  var STALE_MS = STALE_DAYS * 24 * 60 * 60 * 1000;
+  var STALE_CARD_TIP = '최근 7일 이상 순위·검색에 보이지 않았어요. 쿠팡에서 재고를 확인해 주세요.';
+  var STALE_MODAL_TIP = '최근 7일 이상 순위·검색에서 보이지 않았어요. 품절 여부와 가격은 쿠팡에서 직접 확인해 주세요.';
   var SENTINEL_MARGIN = '500px 0px'; // v17: 목록 하단 센티널이 이 거리 안에 들어오면 다음 배치를 준비
   var SEARCH_LIMIT_HINT = 10;
   var GOLDBOX_SCORE_BASE = 30;
@@ -165,6 +180,47 @@
   function toNumber(value, fallback) {
     var n = Number(value);
     return isFinite(n) ? n : (fallback || 0);
+  }
+
+  /* v19: 7일 이상 미노출 판정용 — 데이터 기준 시각(ms). loadData에서 doc.updated_at_iso/updated_at으로 채운다 */
+  var dataRefTs = 0;
+
+  /** v19: 타임스탬프 파싱 — 'YYYY-MM-DD HH:MM'은 한국시간(KST) 벽시계로 보고 UTC 밀리초로 바꾼다.
+   *  오프셋·Z가 붙은 ISO 문자열, 숫자(ms), Date도 받는다. 비었거나 읽을 수 없으면 0. */
+  function parseTimestamp(value) {
+    if (value === null || value === undefined || value === '') return 0;
+    if (typeof value === 'number') return isFinite(value) ? value : 0;
+    if (Object.prototype.toString.call(value) === '[object Date]') {
+      var dt = value.getTime();
+      return isFinite(dt) ? dt : 0;
+    }
+    var s = String(value).trim();
+    if (!s) return 0;
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+    if (m) {
+      return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) - 9 * 3600 * 1000;
+    }
+    var parsed = Date.parse(s);
+    return isFinite(parsed) ? parsed : 0;
+  }
+
+  /** v19: 상품의 last_seen 시각(ms) — prepareProduct에서 파싱해 둔 _lastSeenTs 우선 */
+  function lastSeenTs(p) {
+    if (!p) return 0;
+    if (typeof p._lastSeenTs === 'number') return p._lastSeenTs;
+    return parseTimestamp(p.last_seen);
+  }
+
+  /** v19: 7일 이상 미노출 판정 — last_seen이 데이터 기준 시각(refTs, 없으면 updated_at·없으면 현재 시각)보다
+   *  7×24시간 이상 이전이면 true. 7일 미만은 키워드 로테이션 24시간 주기 등 정상 범위라 false.
+   *  last_seen이 없거나 읽을 수 없으면 false(숨기지 않는다). */
+  function isStaleProduct(p, refTs) {
+    if (!p) return false;
+    var seen = lastSeenTs(p);
+    if (!seen) return false;
+    var ref = parseTimestamp(refTs);
+    if (!ref) ref = dataRefTs || Date.now();
+    return (ref - seen) >= STALE_MS;
   }
 
   function formatPrice(value) {
@@ -441,6 +497,8 @@
     out._sources = Array.isArray(p.sources) ? p.sources.slice() : [];
     out._price = priceStats(p);
     out._gauge = pricePosition(out); // v13: 가격 위치 게이지 (2점 이상 관측 + 옵션 변동 제외)
+    out._lastSeenTs = parseTimestamp(p.last_seen); // v19: 최근 미노출 판정용 마지막 노출 시각
+    out._stale = isStaleProduct(out); // v19: 7일 이상 미노출 — 기본 목록에서 숨김(검색·찜·공유 링크에서는 배지와 함께 표시)
     return out;
   }
 
@@ -472,8 +530,11 @@
     var pcat = opts.pcat || 'all';
     var rocketOnly = !!opts.rocketOnly;
     var price = opts.price || 'all'; // v13: 가격대 필터
+    /* v19: 7일 이상 미노출 상품은 기본 목록에서 숨긴다. 검색어가 있거나 includeStale(찜 보기)이면 배지와 함께 그대로 표시 */
+    var showStale = !!opts.includeStale || tokens.length > 0;
 
     return products.filter(function (p) {
+      if (!showStale && isStaleProduct(p)) return false; // v19: 최근 미노출 상품 숨김(삭제하지 않음)
       if (!matchesMode(p, mode, category)) return false;
       if (pcat && pcat !== 'all' && String(p.category || '') !== pcat) return false; // v11: 정규화 카테고리 필터
       if (!matchesPriceRange(p, price)) return false; // v13: 가격대 필터
@@ -848,6 +909,10 @@
     priceChangeInfo: priceChangeInfo,
     sparklineSvg: sparklineSvg,
     allTimeLow: allTimeLow,
+    isStaleProduct: isStaleProduct,
+    parseTimestamp: parseTimestamp,
+    STALE_MS: STALE_MS,
+    STALE_DAYS: STALE_DAYS,
     isPriceDrop: isPriceDrop,
     isLikelyOptionShift: isLikelyOptionShift,
     OPTION_SHIFT_PCT: OPTION_SHIFT_PCT,
@@ -916,6 +981,8 @@
       var rawProducts = Array.isArray(doc.products) ? doc.products : [];
 
       state.doc = doc;
+      // v19: 미노출 판정 기준 시각 — 데이터 기준 updated_at(정밀 ISO 우선, 없으면 현재 시각)
+      dataRefTs = parseTimestamp(doc.updated_at_iso) || parseTimestamp(doc.updated_at) || Date.now();
       state.products = rawProducts.map(prepareProduct);
       state.categories = Array.isArray(doc.categories) ? doc.categories : [];
       state.bestCategories = Array.isArray(doc.best_categories) ? doc.best_categories : [];
@@ -1494,28 +1561,33 @@
 
   /* ───────────────────────── 렌더링: 헤더/모드/배너 ───────────────────────── */
 
+  /** v19: 기본 목록에 보이는(7일 이상 미노출이 아닌) 상품 수 — 탭·헤더 카운트용 */
+  function countVisibleAll() {
+    return state.products.filter(function (p) { return !isStaleProduct(p); }).length;
+  }
+
   function countGoldbox() {
-    return state.products.filter(function (p) { return !!p._goldbox; }).length;
+    return state.products.filter(function (p) { return !!p._goldbox && !isStaleProduct(p); }).length;
   }
 
   function countBest() {
-    return state.products.filter(isBestProduct).length;
+    return state.products.filter(function (p) { return isBestProduct(p) && !isStaleProduct(p); }).length;
   }
 
   function countBestCategory(cid) {
-    return state.products.filter(function (p) { return !!p._best[cid]; }).length;
+    return state.products.filter(function (p) { return !!p._best[cid] && !isStaleProduct(p); }).length;
   }
 
   function countKeywordCategory(cid) {
-    return state.products.filter(function (p) { return inKeywordCategory(p, cid); }).length;
+    return state.products.filter(function (p) { return inKeywordCategory(p, cid) && !isStaleProduct(p); }).length;
   }
 
   function countDrops() {
-    return state.products.filter(function (p) { return p._price && p._price.direction === 'down' && !isLikelyOptionShift(p); }).length;
+    return state.products.filter(function (p) { return p._price && p._price.direction === 'down' && !isLikelyOptionShift(p) && !isStaleProduct(p); }).length;
   }
 
   function countDropsUp() {
-    return state.products.filter(function (p) { return p._price && p._price.direction === 'up' && !isLikelyOptionShift(p); }).length;
+    return state.products.filter(function (p) { return p._price && p._price.direction === 'up' && !isLikelyOptionShift(p) && !isStaleProduct(p); }).length;
   }
 
   /** v12: 변동 탭 배지 — 가격 내린 상품 + 가격 오른 상품 합계 (옵션·수량 변동 의심 상품 제외) */
@@ -1524,7 +1596,7 @@
   }
 
   function countComparable() {
-    return state.products.filter(function (p) { return p._price && p._price.series.length >= 2; }).length;
+    return state.products.filter(function (p) { return p._price && p._price.series.length >= 2 && !isStaleProduct(p); }).length;
   }
 
   /** '2026-12-25 13:57' → '12/25 13:57' (헤더 1줄용 짧은 표기) */
@@ -1548,9 +1620,9 @@
   }
 
   function updateHeader() {
-    var total = state.products.length;
+    var visible = countVisibleAll(); // v19: 7일 이상 미노출 상품은 기본 목록에서 숨기므로 헤더 개수도 보이는 상품 기준
     // 방문자 화면에는 내부 API 사용량을 표시하지 않는다(관리자 대시보드 admin.html 전용).
-    els.statLine.textContent = total + '개 · ' + shortDateTime(state.updatedAt);
+    els.statLine.textContent = visible + '개 · ' + shortDateTime(state.updatedAt);
     els.footerUpdated.textContent = state.updatedAt || '–';
   }
 
@@ -1559,7 +1631,7 @@
       goldbox: countGoldbox(),
       best: countBest(),
       drops: countChanges(),
-      all: state.products.length
+      all: countVisibleAll() // v19: 7일 이상 미노출 상품 제외
     };
     Array.prototype.forEach.call(document.querySelectorAll('#mode-tabs .mode-btn'), function (btn) {
       var m = btn.dataset.mode;
@@ -1609,7 +1681,7 @@
       });
       return items;
     }
-    items.push({ id: 'all', label: '전체', emoji: '✨', count: state.products.length });
+    items.push({ id: 'all', label: '전체', emoji: '✨', count: countVisibleAll() }); // v19: 7일 이상 미노출 제외
     items.push({ id: 'goldbox', label: '골드박스', emoji: '⚡', count: countGoldbox() });
     items.push({ id: 'best', label: '베스트', emoji: '🏆', count: countBest() });
     state.categories.forEach(function (c) {
@@ -1675,7 +1747,9 @@
     var base;
     if (m === 'drops') {
       var tokens = tokenize(state.query);
+      var showStale = tokens.length > 0 || state.wishOnly; // v19: 검색·찜 보기에서는 최근 미노출 상품도 집계 포함
       base = state.products.filter(function (p) {
+        if (!showStale && isStaleProduct(p)) return false; // v19
         var dir = p._price && p._price.direction;
         if ((dir !== 'down' && dir !== 'up') || isLikelyOptionShift(p)) return false;
         if (state.dropsDir !== 'all' && dir !== state.dropsDir) return false; // v13: 방향 필터 반영
@@ -1693,7 +1767,8 @@
         query: state.query,
         category: modeCategory(m),
         rocketOnly: state.rocketOnly,
-        price: state.price // v13
+        price: state.price, // v13
+        includeStale: state.wishOnly // v19: 찜 보기에서는 최근 미노출 상품도 표시
       });
       if (state.wishOnly) base = base.filter(function (p) { return isWished(p.id); });
     }
@@ -1759,7 +1834,9 @@
     var base;
     if (m === 'drops') {
       var tokens = tokenize(state.query);
+      var showStale = tokens.length > 0 || state.wishOnly; // v19: 검색·찜 보기에서는 최근 미노출 상품도 집계 포함
       base = state.products.filter(function (p) {
+        if (!showStale && isStaleProduct(p)) return false; // v19
         var dir = p._price && p._price.direction;
         if ((dir !== 'down' && dir !== 'up') || isLikelyOptionShift(p)) return false;
         if (state.dropsDir !== 'all' && dir !== state.dropsDir) return false; // v13: 방향 필터 반영
@@ -1778,7 +1855,8 @@
         category: modeCategory(m),
         pcat: modePcat(m),
         rocketOnly: state.rocketOnly,
-        price: 'all'
+        price: 'all',
+        includeStale: state.wishOnly // v19: 찜 보기에서는 최근 미노출 상품도 표시
       });
       if (state.wishOnly) base = base.filter(function (p) { return isWished(p.id); });
     }
@@ -2049,6 +2127,11 @@
     /* v4: 카드 안 군더더기는 빼고 — 순위 칩 · 로켓배송 · (내림 모드) 내림 배지만 남긴다 */
     var topline = document.createElement('div');
     topline.className = 'card-topline';
+    if (isStaleProduct(p)) { // v19: 7일 이상 미노출 — 검색·찜 등에서 볼 때 배지로 안내(가격·추이 이력은 그대로 유지)
+      var staleChip = createChip('chip-stale', '⏳ 최근 미노출');
+      staleChip.title = STALE_CARD_TIP;
+      topline.appendChild(staleChip);
+    }
     if (p._goldbox && cardMode !== 'goldbox') topline.appendChild(createChip('chip-goldbox', '⚡ 골드박스'));
     if (isBestProduct(p) && cardMode !== 'best') {
       var rb = relevantBest(p, cardMode);
@@ -2550,6 +2633,14 @@
 
     var badges = $('price-sheet-badges');
     badges.textContent = '';
+    var stale = isStaleProduct(p); // v19: 7일 이상 미노출 상품 — 배지·안내를 붙이고 가격 추이 그래프·이력은 그대로 유지
+    if (stale) {
+      var sb = document.createElement('span');
+      sb.className = 'price-sheet-badge stale';
+      sb.textContent = '⏳ 최근 미노출 · 쿠팡에서 재고 확인';
+      sb.title = STALE_MODAL_TIP;
+      badges.appendChild(sb);
+    }
     var change = priceChangeInfo(p);
     if (optionShift) {
       var ob = document.createElement('span');
@@ -2607,6 +2698,10 @@
 
     var optTip = $('price-sheet-optiontip');
     if (optTip) optTip.hidden = !optionShift;
+
+    // v19: 7일 이상 미노출 안내 1줄
+    var staleTip = $('price-sheet-staletip');
+    if (staleTip) staleTip.hidden = !stale;
 
     // v13: 가격 위치 게이지
     renderPriceGauge(p, optionShift);
@@ -2805,7 +2900,7 @@
     var show = state.mode === 'drops' && !tokenCount;
     els.collecting.hidden = !show;
     if (!show) return;
-    var total = state.products.length;
+    var total = countVisibleAll(); // v19: 7일 이상 미노출 상품은 기본 목록에서 숨기므로 제외
     var comparable = countComparable();
     var collecting = total - comparable;
     els.collectingTitle.textContent = '📈 가격 이력 수집 중 ' + collecting + '개';
@@ -3088,7 +3183,8 @@
       category: category,
       pcat: modePcat(mode),
       rocketOnly: state.rocketOnly,
-      price: state.price
+      price: state.price,
+      includeStale: state.wishOnly // v19: 찜 보기에서는 7일 이상 미노출 상품도 배지와 함께 표시(검색어는 filterProducts가 자동 포함)
     });
     if (state.wishOnly) {
       filtered = filtered.filter(function (p) { return isWished(p.id); });
@@ -3099,7 +3195,9 @@
   /** v13: 가격 내린 상품 목록 (변동 탭 메인 · 내림만 필터용) */
   function computeDropsDown() {
     var tokens = tokenize(state.query);
+    var showStale = tokens.length > 0 || state.wishOnly; // v19: 검색·찜 보기에서는 최근 미노출 상품도 표시
     var list = state.products.filter(function (p) {
+      if (!showStale && isStaleProduct(p)) return false; // v19
       if (!(p._price && p._price.direction === 'down')) return false;
       if (isLikelyOptionShift(p)) return false;
       if (!matchesPriceRange(p, state.price)) return false;
@@ -3117,7 +3215,9 @@
   /** v7: 내림 탭 보완 — 가격 오른 상품 목록. 검색·로켓·찜 필터를 함께 적용한다 */
   function computeDropsUp() {
     var tokens = tokenize(state.query);
+    var showStale = tokens.length > 0 || state.wishOnly; // v19: 검색·찜 보기에서는 최근 미노출 상품도 표시
     var list = state.products.filter(function (p) {
+      if (!showStale && isStaleProduct(p)) return false; // v19
       if (!(p._price && p._price.direction === 'up')) return false;
       if (isLikelyOptionShift(p)) return false; // v10: 옵션·수량 변동 의심 상품은 별도 섹션으로 분리
       if (!matchesPriceRange(p, state.price)) return false; // v13
@@ -3136,7 +3236,9 @@
   /** v10: 옵션·수량 변동 확인 필요 목록 — ±40% 이상 급변·이미지 변경 상품. 검색·로켓·찜 필터를 함께 적용한다 */
   function computeOptionShifts() {
     var tokens = tokenize(state.query);
+    var showStale = tokens.length > 0 || state.wishOnly; // v19: 검색·찜 보기에서는 최근 미노출 상품도 표시
     var list = state.products.filter(function (p) {
+      if (!showStale && isStaleProduct(p)) return false; // v19
       if (!isLikelyOptionShift(p)) return false;
       if (!matchesPriceRange(p, state.price)) return false; // v13
       if (state.pcat !== 'all' && String(p.category || '') !== state.pcat) return false; // v11
