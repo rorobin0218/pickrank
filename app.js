@@ -57,6 +57,11 @@
  *         결과 개수·찜·가격대 필터 카운트·변동 탭 카운트·검색은 항상 전체 데이터 기준으로 동작한다.
  *     (3) 48개 이하인 목록(골드박스·변동 등)은 센티널·버튼 없이 전부 표시하고, 모두 표시하면
  *         '모든 상품을 표시했습니다.' 안내만 남긴다. 새로 붙인 카드의 data-src 이미지도 지연 로드 관찰에 바로 더한다.
+ * v18: API 추가 호출 0회 — 🏆 역대 최저 배지 기준 강화.
+ *     가격 이력이 2일 이상 있어도 3일 내내 가격이 한 번도 변하지 않은 상품(flat)에 붙던 가짜 배지를 없애고,
+ *     관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때(cur < 최댓값)만 '역대 최저'로 인정한다
+ *     (allTimeLow · pricePosition.isLowest). 옵션 변동 의심 제외(isLikelyOptionShift)는 그대로 유지.
+ *     가격 추이 바텀시트의 flat 상품 안내('관측 기간 내 가격 변동 없음', '현재가 최저점' 생략)는 기존 그대로.
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
@@ -336,7 +341,8 @@
       usualMethod: usualInfo ? usualInfo.method : 'pair',
       avgPosPct: Math.round(usualPosPct * 10) / 10,
       avgDiffPct: Math.round(usualPct * 10) / 10,
-      isLowest: cur <= min
+      /* v18: 관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때만 역대 최저(flat 상품 제외) */
+      isLowest: cur <= min && cur < max
     };
   }
 
@@ -740,7 +746,8 @@
     return optionShiftPct(p) >= OPTION_SHIFT_PCT;
   }
 
-  /** v7: price_history 가 2점 이상이고 현재 가격이 관측 이력의 최솟값 이하이면 '역대 최저' (1점뿐이면 false) */
+  /** v7/v18: price_history 가 2점 이상이고 현재 가격이 관측 이력의 최솟값 이하이면서,
+   *  v18: 관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때(flat 상품 제외)만 '역대 최저' (1점뿐이면 false) */
   function allTimeLow(p) {
     if (!p) return false;
     if (isLikelyOptionShift(p)) return false; // v10: 옵션 변동 의심 상품은 가짜 최저가 방지를 위해 미표시
@@ -748,9 +755,12 @@
     if (!isFinite(cur) || cur <= 0) return false;
     var hist = normalizePriceHistory(p.price_history);
     if (hist.length < 2) return false;
-    var min = hist[0].p;
-    for (var i = 1; i < hist.length; i++) { if (hist[i].p < min) min = hist[i].p; }
-    return cur <= min;
+    var min = hist[0].p, max = hist[0].p;
+    for (var i = 1; i < hist.length; i++) {
+      if (hist[i].p < min) min = hist[i].p;
+      if (hist[i].p > max) max = hist[i].p;
+    }
+    return cur <= min && cur < max; // v18: 가격이 한 번도 변하지 않은 상품(flat)에는 배지를 붙이지 않는다
   }
 
   /** v7: 찜한 상품 가격 내림 판정 — 직전 관측가(prev_price)가 현재가보다 높거나 이력 기준 내림이면 true */

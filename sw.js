@@ -1,4 +1,4 @@
-/* 픽랭크 PickRank 서비스 워커 (v17)
+/* 픽랭크 PickRank 서비스 워커 (v18)
  *  - 정적 셸(index.html, styles.css, app.js, manifest.webmanifest, 아이콘): stale-while-revalidate
  *  - data/products.json: network-first — 온라인이면 항상 최신 가격을 먼저 받고, 오프라인일 때만 캐시 폴백
  *  - admin.html / admin.js / data/quota.json: 절대 캐시하지 않음(요청에 개입하지 않고 그대로 통과)
@@ -21,8 +21,10 @@
  *         반영을 위해 캐시 버전 올림
  *  - v17: 배치 렌더링(처음 48개 + 무한 스크롤·더보기 버튼으로 48개씩 추가, 필터·정렬·탭 전환 시 48개 초기화)
  *         반영을 위해 캐시 버전 올림
+ *  - v18: 🏆 역대 최저 배지 기준 강화(가격이 한 번도 변하지 않은 flat 상품 제외 — 관측 이력 중 현재가보다
+ *         높은 가격이 있었을 때만 배지 표시, allTimeLow·pricePosition.isLowest) 반영을 위해 캐시 버전 올림
  */
-var VERSION = 'v17';
+var VERSION = 'v18';
 var SHELL_CACHE = 'pickrank-shell-' + VERSION;
 var DATA_CACHE = 'pickrank-data-' + VERSION;
 
