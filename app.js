@@ -13,13 +13,13 @@
  *     ❤️ 찜(관심상품, pickrank_wishlist_v1) + 찜 필터 칩 + 가격 내림 알림 칩
  *     🏷️ 인기 검색어 칩(실제 결과가 있는 키워드만 동적 표시, 가로 스크롤)
  *     👁️ 최근 본 상품(pickrank_recent_v1, 최대 10개, 1줄 가로 스크롤 바)
- *     🏆 역대 최저 배지(price_history 2점 이상 + 현재가 <= 최솟값) · 🏷️ 내림 탭 '가격 오른 상품' 섹션
+ *     🏆 관측 최저 배지(price_history 2점 이상 + 현재가 <= 최솟값) · 🏷️ 내림 탭 '가격 오른 상품' 섹션
  * v9: API 추가 호출 0회 — 기존 price_history 그대로 상품별 가격 추이를 크게 보는 바텀시트(PC 중앙 모달).
  *     모든 카드의 초슬림 '📈' 추이 버튼 + 내림 탭 미니 그래프 박스 자체가 열기 버튼.
  *     큰 SVG 그래프(점 탭/호버 시 날짜·가격 툴팁) · 최저/평균/최고 · 날짜별 기록 · 쿠팡에서 보기.
  * v10: API 추가 호출 0회 — 직전 기록가 대비 ±40% 이상 급변하거나 image_changed 표시가 있는 상품은
  *     수량·묶음(옵션)이 바뀌었을 가능성이 커서 isLikelyOptionShift로 판정한다.
- *     내림 메인 목록·역대 최저 배지·찜 내림 알림에서 제외하고 '⚠️ 옵션·수량 변동 확인 필요' 섹션으로 분리,
+ *     내림 메인 목록·관측 최저 배지·찜 내림 알림에서 제외하고 '⚠️ 옵션·수량 변동 확인 필요' 섹션으로 분리,
  *     카드·바텀시트 배지는 '⚠️ 옵션 확인'으로 대신 표시한다.
  * v11: API 추가 호출 0회 — 이미지·카테고리·가격 추이 보강.
  *     (1) 쿠팡 상품 이미지를 300×300 썸네일(thumbnail.coupangcdn.com)로 축소 + IntersectionObserver 로
@@ -35,7 +35,7 @@
  *         찜 내림 알림 칩 문구·aria-label도 '변동 탭'으로 통일. ?mode=drops URL과 내부 변수명은 그대로 유지.
  * v13: API 추가 호출 0회 — 벤치마킹(다나와·에누리·CamelCamelCamel·Keepa·네이버 쇼핑) 반영.
  *     (1) 가격 위치 게이지 — 일별 관측 2점 이상(옵션 변동 의심 제외) 상품의 바텀시트에
- *         '역대 최저 ──●── 역대 최고' 바 + 평균가 대비 저렴/높음 표시, 카드에는 범위가 있는 상품만 간단형.
+ *         '관측 최저 ──●── 관측 최고' 바 + 평균가 대비 저렴/높음 표시, 카드에는 범위가 있는 상품만 간단형.
  *     (2) 가격대 필터 칩(1만원 이하 / 1~3만원 / 3~5만원 / 5만원 이상) — 모든 탭에 적용, ?price= URL 지원.
  *     (3) 상품 공유 — 카드 🔗 버튼·바텀시트 공유/링크 복사(Web Share API → 클립보드 폴백), ?pid= 딥링크로 시트 자동 열림.
  *     (4) 찜 요약(현재가 합계·내림 개수) + 전체 비우기(확인) · 최근 검색어 저장 · 변동 탭 내림만/오름만 필터.
@@ -57,9 +57,9 @@
  *         결과 개수·찜·가격대 필터 카운트·변동 탭 카운트·검색은 항상 전체 데이터 기준으로 동작한다.
  *     (3) 48개 이하인 목록(골드박스·변동 등)은 센티널·버튼 없이 전부 표시하고, 모두 표시하면
  *         '모든 상품을 표시했습니다.' 안내만 남긴다. 새로 붙인 카드의 data-src 이미지도 지연 로드 관찰에 바로 더한다.
- * v18: API 추가 호출 0회 — 🏆 역대 최저 배지 기준 강화.
+ * v18: API 추가 호출 0회 — 🏆 관측 최저 배지 기준 강화.
  *     가격 이력이 2일 이상 있어도 3일 내내 가격이 한 번도 변하지 않은 상품(flat)에 붙던 가짜 배지를 없애고,
- *     관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때(cur < 최댓값)만 '역대 최저'로 인정한다
+ *     관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때(cur < 최댓값)만 '관측 최저'로 인정한다
  *     (allTimeLow · pricePosition.isLowest). 옵션 변동 의심 제외(isLikelyOptionShift)는 그대로 유지.
  *     가격 추이 바텀시트의 flat 상품 안내('관측 기간 내 가격 변동 없음', '현재가 최저점' 생략)는 기존 그대로.
  * v19: API 추가 호출 0회 — 7일 이상 미노출 상품 숨김(삭제 X · 가격 추이 유지).
@@ -72,6 +72,12 @@
  *         가격 추이 그래프·이력은 그대로 유지한다.
  *     (3) 다시 수집에서 잡혀 last_seen이 최신으로 갱신되면 아무 수동 작업 없이 자동으로 기본 목록에 돌아온다.
  *         (쿠팡 파트너스 API에는 품절 필드가 없어 '품절 확정'처럼 표기하지 않는다.)
+ * v20: API 추가 호출 0회 — '관측 최저' 표현 정직화 · 변동 금액 병기 · 골드박스 안내 1줄.
+ *     (1) 가격 이력은 2026-12-25부터 모은 관측값만 기준이므로 '관측 최저'/'관측 최고'로 표기한다.
+ *         카드 칩은 '🏆 관측 최저'(title에 기준일 상세), 모달 배지는 '🏆 관측 최저 (12/25~)',
+ *         가격 위치 게이지는 '관측 최저 ~ 관측 최고' + '12/25~ 관측 기준'을 보여 준다(formatSinceShort).
+ *     (2) 변동 카드·모달 배지에 변동률과 원화 변동폭을 함께 표기한다(예: '▼ 3.5% · 11,180원').
+ *     (3) 골드박스 탭에 매일 상품이 교체돼 가격 변동 배지는 주로 변동 탭에서 보인다는 안내 1줄.
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
@@ -352,7 +358,7 @@
   }
 
   /** v16: 가격 위치 게이지 계산 — 일별 관측 2점 이상 + 옵션 변동 의심 제외.
-   *  관측값만 사용(지어낸 과거 없음). posPct 0=역대 최저, 100=역대 최고.
+   *  관측값만 사용(지어낸 과거 없음). posPct 0=관측 최저, 100=관측 최고.
    *  usual 은 극단값에 흔들리지 않는 '평소가'(computeUsualPrice).
    *  usualDiffPct 양수=현재가가 평소가보다 저렴, 음수=평소가보다 높음.
    *  usualPosPct 는 게이지 위 평소가 눈금 위치(0=최저, 100=최고). */
@@ -397,7 +403,7 @@
       usualMethod: usualInfo ? usualInfo.method : 'pair',
       avgPosPct: Math.round(usualPosPct * 10) / 10,
       avgDiffPct: Math.round(usualPct * 10) / 10,
-      /* v18: 관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때만 역대 최저(flat 상품 제외) */
+      /* v18: 관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때만 관측 최저(flat 상품 제외) */
       isLowest: cur <= min && cur < max
     };
   }
@@ -750,15 +756,29 @@
     var st = (p && p._price) ? p._price : priceStats(p);
     if (!st || !st.direction) return null;
     var down = st.direction === 'down';
+    var pctText = Math.abs(st.price_change_pct).toFixed(1);
+    var diffWon = Math.abs(st.price_change);
     return {
       direction: st.direction,
-      diff: Math.abs(st.price_change),
+      diff: diffWon,
       pct: Math.abs(st.price_change_pct),
       prev: st.ref_price,
+      current: st.price,
       ref_source: st.ref_source,
-      text: (down ? '▼ ' : '▲ ') + formatPrice(Math.abs(st.price_change))
-        + ' (' + (down ? '-' : '+') + Math.abs(st.price_change_pct).toFixed(1) + '%)'
+      text: (down ? '▼ ' : '▲ ') + formatPrice(diffWon)
+        + ' (' + (down ? '-' : '+') + pctText + '%)',
+      /* v20: 배지용 — 변동률과 원화 변동폭을 함께 표기 (예: '▼ 3.5% · 11,180원') */
+      badge: (down ? '▼ ' : '▲ ') + pctText + '% · ' + formatPrice(diffWon)
     };
+  }
+
+  /** v20: 변동 배지·모달 배지 툴팁 — 직전 기록가 → 현재, 원화 변동폭·변동률 */
+  function changeDetailTitle(change) {
+    if (!change) return '';
+    var down = change.direction === 'down';
+    return '직전 기록가 ' + formatPrice(change.prev) + ' → 현재 ' + formatPrice(change.current)
+      + ' (' + (down ? '▼ ' : '▲ ') + formatPrice(change.diff) + ' ' + (down ? '내림' : '오름')
+      + ' · ' + (down ? '-' : '+') + Math.abs(change.pct).toFixed(1) + '%)';
   }
 
   /** 미니 추세선(SVG 스파크라인). 점이 2개 미만이면 빈 문자열. 좌표는 숫자만 들어간다. */
@@ -808,7 +828,7 @@
   }
 
   /** v7/v18: price_history 가 2점 이상이고 현재 가격이 관측 이력의 최솟값 이하이면서,
-   *  v18: 관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때(flat 상품 제외)만 '역대 최저' (1점뿐이면 false) */
+   *  v18: 관측 이력 중 한 번이라도 현재가보다 높은 가격이 있었을 때(flat 상품 제외)만 '관측 최저' (1점뿐이면 false) */
   function allTimeLow(p) {
     if (!p) return false;
     if (isLikelyOptionShift(p)) return false; // v10: 옵션 변동 의심 상품은 가짜 최저가 방지를 위해 미표시
@@ -907,6 +927,8 @@
     productEmoji: productEmoji,
     priceStats: priceStats,
     priceChangeInfo: priceChangeInfo,
+    changeDetailTitle: changeDetailTitle,
+    formatSinceShort: formatSinceShort,
     sparklineSvg: sparklineSvg,
     allTimeLow: allTimeLow,
     isStaleProduct: isStaleProduct,
@@ -1611,6 +1633,14 @@
     return m ? (m[1] + '/' + m[2]) : '';
   }
 
+  /** v20: 관측 기준일 짧은 표기 — '2026-12-25' → '12/25~' (연도가 올해와 다르면 '25/12/25~') */
+  function formatSinceShort(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || '');
+    if (!m) return '';
+    var sameYear = Number(m[1]) === new Date().getFullYear();
+    return (sameYear ? (m[2] + '/' + m[3]) : (m[1].slice(2) + '/' + m[2] + '/' + m[3])) + '~';
+  }
+
   /** v13: 자동 갱신 안내 — 푸터·헤더에 다음 갱신 예정 시각을 붙인다 */
   function updateScheduleNote() {
     var next = nextUpdateSlotText();
@@ -2043,16 +2073,18 @@
     thumb.appendChild(ph);
   }
 
-  /** v13: 카드 간단형 가격 위치 게이지 — 가격 범위가 실제로 있는(flat 아님) 관측 상품만 */
+  /** v13/v20: 카드 간단형 가격 위치 게이지 — 가격 범위가 실제로 있는(flat 아님) 관측 상품만 */
   function createCardGauge(p) {
     var g = p && p._gauge;
     if (!g || g.flat) return null;
+    var sinceShort = formatSinceShort(state.priceHistorySince);
     var wrap = document.createElement('div');
     wrap.className = 'card-gauge';
     wrap.setAttribute('role', 'img');
     wrap.setAttribute('aria-label',
-      '역대 최저 ' + formatPrice(g.min) + ' ~ 역대 최고 ' + formatPrice(g.max) + ' 중 현재 ' + formatPrice(g.current)
-      + ' (' + Math.round(g.posPct) + '% 위치) · ' + usualDiffText(g.usualDiffPct));
+      '관측 최저 ' + formatPrice(g.min) + ' ~ 관측 최고 ' + formatPrice(g.max) + ' 중 현재 ' + formatPrice(g.current)
+      + ' (' + Math.round(g.posPct) + '% 위치) · ' + usualDiffText(g.usualDiffPct)
+      + (sinceShort ? ' · ' + sinceShort + ' 관측 기준' : ''));
     wrap.title = wrap.getAttribute('aria-label');
     var track = document.createElement('span');
     track.className = 'card-gauge-track';
@@ -2138,7 +2170,13 @@
       if (rb) topline.appendChild(createChip('chip-best', '🏆 ' + rb.label + ' ' + rb.rank + '위'));
     }
     var optionShift = isLikelyOptionShift(p);
-    if (allTimeLow(p) && !optionShift) topline.appendChild(createChip('chip-lowest', '🏆 역대 최저'));
+    if (allTimeLow(p) && !optionShift) { // v20: 전체 기간이 아닌 관측 이력(기준일 이후) 기준임을 칩·툴팁에 표기
+      var lowChip = createChip('chip-lowest', '🏆 관측 최저');
+      lowChip.title = state.priceHistorySince
+        ? state.priceHistorySince + ' 이후 관측 최저가'
+        : '관측 이력 기준 최저가';
+      topline.appendChild(lowChip);
+    }
     var change = optionShift ? null : priceChangeInfo(p);
     if (optionShift) {
       var optBadge = document.createElement('span');
@@ -2149,8 +2187,8 @@
     } else if (change && cardMode === 'drops') {
       var dropBadge = document.createElement('span');
       dropBadge.className = 'drop-badge ' + change.direction;
-      dropBadge.textContent = (change.direction === 'down' ? '▼ ' : '▲ ')
-        + Math.abs(change.pct).toFixed(1) + '% ' + (change.direction === 'down' ? '내림' : '오름');
+      dropBadge.textContent = change.badge; // v20: '▼ 3.5% · 11,180원'
+      dropBadge.title = changeDetailTitle(change);
       topline.appendChild(dropBadge);
     }
     if (p.is_rocket) topline.appendChild(createChip('chip-rocket', '🚀 로켓배송'));
@@ -2540,9 +2578,11 @@
     var track = document.createElement('div');
     track.className = 'price-gauge-track';
     track.setAttribute('role', 'img');
-    track.setAttribute('aria-label', '현재가 ' + formatPrice(g.current) + ' — 역대 최저 ' + formatPrice(g.min)
-      + ', 역대 최고 ' + formatPrice(g.max) + ' 중 ' + Math.round(g.posPct) + '% 위치 · '
-      + (g.flat ? '가격 변동 없음' : usualDiffText(g.usualDiffPct)));
+    var sinceShort = formatSinceShort(state.priceHistorySince);
+    track.setAttribute('aria-label', '현재가 ' + formatPrice(g.current) + ' — 관측 최저 ' + formatPrice(g.min)
+      + ', 관측 최고 ' + formatPrice(g.max) + ' 중 ' + Math.round(g.posPct) + '% 위치 · '
+      + (g.flat ? '가격 변동 없음' : usualDiffText(g.usualDiffPct))
+      + (sinceShort ? ' · ' + sinceShort + ' 관측 기준' : ''));
     var fill = document.createElement('span');
     fill.className = 'price-gauge-fill';
     fill.style.width = g.posPct + '%';
@@ -2560,12 +2600,12 @@
     var ends = document.createElement('div');
     ends.className = 'price-gauge-ends';
     var low = document.createElement('span');
-    low.appendChild(document.createTextNode('역대 최저 '));
+    low.appendChild(document.createTextNode('관측 최저 '));
     var lowV = document.createElement('strong');
     lowV.textContent = formatPrice(g.min);
     low.appendChild(lowV);
     var high = document.createElement('span');
-    high.appendChild(document.createTextNode('역대 최고 '));
+    high.appendChild(document.createTextNode('관측 최고 '));
     var highV = document.createElement('strong');
     highV.textContent = formatPrice(g.max);
     high.appendChild(highV);
@@ -2573,10 +2613,18 @@
     ends.appendChild(high);
     box.appendChild(ends);
 
+    // v20: 게이지가 어느 시점부터 모은 관측값 기준인지 한 줄로 보여 준다
+    if (sinceShort) {
+      var sinceEl = document.createElement('p');
+      sinceEl.className = 'price-gauge-since';
+      sinceEl.textContent = sinceShort + ' 관측 기준';
+      box.appendChild(sinceEl);
+    }
+
     var note = document.createElement('p');
     note.className = 'price-gauge-note';
     var posText = g.flat ? '' : (g.posPct <= 0 ? ' · 현재가 최저점' : (g.posPct >= 100 ? ' · 현재가 최고점' : ' · 현재가 관측 범위의 ' + Math.round(g.posPct) + '% 지점'));
-    note.textContent = (shortDate(state.priceHistorySince) || '수집 시작') + '부터 모은 일별 관측 ' + g.count + '회 기준 · 평소가 ' + formatPrice(g.usual) + posText;
+    note.textContent = '일별 관측 ' + g.count + '회 기준 · 평소가 ' + formatPrice(g.usual) + posText;
     var methodNote = usualMethodText(g.usualMethod);
     if (methodNote) note.title = methodNote;
     box.appendChild(note);
@@ -2651,14 +2699,18 @@
     } else if (change) {
       var cb = document.createElement('span');
       cb.className = 'price-sheet-badge ' + change.direction;
-      cb.textContent = (change.direction === 'down' ? '▼ ' : '▲ ')
-        + Math.abs(change.pct).toFixed(1) + '% ' + (change.direction === 'down' ? '내림' : '오름');
+      cb.textContent = change.badge; // v20: '▼ 3.5% · 11,180원'
+      cb.title = changeDetailTitle(change);
       badges.appendChild(cb);
     }
     if (allTimeLow(p)) {
       var lb = document.createElement('span');
       lb.className = 'price-sheet-badge lowest';
-      lb.textContent = '🏆 역대 최저';
+      var sinceShort = formatSinceShort(state.priceHistorySince);
+      lb.textContent = sinceShort ? '🏆 관측 최저 (' + sinceShort + ')' : '🏆 관측 최저';
+      lb.title = state.priceHistorySince
+        ? state.priceHistorySince + '부터 관측된 가격 중 최저가'
+        : '관측 이력 기준 최저가';
       badges.appendChild(lb);
     }
 

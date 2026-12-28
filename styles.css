@@ -1733,7 +1733,7 @@ body.sheet-open {
   }
 }
 
-/* ───────────── v7: 찜 · 인기 검색어 칩 · 최근 본 상품 · 역대 최저 배지 ───────────── */
+/* ───────────── v7: 찜 · 인기 검색어 칩 · 최근 본 상품 · 관측 최저 배지 ───────────── */
 
 .quick-chips {
   display: flex;
@@ -2655,6 +2655,22 @@ body.sheet-open {
   display: none;
 }
 
+/* v20: 골드박스 탭 안내 1줄 — 매일 상품이 교체돼 가격 변동 배지는 주로 변동 탭에서 보인다는 안내 */
+.goldbox-note {
+  margin: 0 0 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+
+.goldbox-note strong {
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
 /* 카드 간단형 가격 위치 게이지 */
 .card-gauge {
   display: flex;
@@ -2807,8 +2823,18 @@ body.sheet-open {
   font-weight: 800;
 }
 
+.price-gauge-since {
+  margin: 3px 0 0;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+
 .price-gauge-note {
-  margin: 5px 0 0;
+  margin: 2px 0 0;
   font-size: 10px;
   line-height: 1.45;
   color: var(--muted);
