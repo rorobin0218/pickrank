@@ -2474,6 +2474,20 @@ body.sheet-open {
   word-break: keep-all;
 }
 
+/* v21: 가격 표시 바로 아래 와우 할인가·쿠폰·카드 할인 안내 1줄 (작고 흐리게) */
+.price-sheet-discount-note {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.price-sheet-discount-note:empty {
+  display: none;
+}
+
 .price-sheet-api-note {
   margin: 8px 0 0;
   font-size: 10.5px;

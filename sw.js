@@ -1,4 +1,4 @@
-/* 픽랭크 PickRank 서비스 워커 (v20)
+/* 픽랭크 PickRank 서비스 워커 (v21)
  *  - 정적 셸(index.html, styles.css, app.js, manifest.webmanifest, 아이콘): stale-while-revalidate
  *  - data/products.json: network-first — 온라인이면 항상 최신 가격을 먼저 받고, 오프라인일 때만 캐시 폴백
  *  - admin.html / admin.js / data/quota.json: 절대 캐시하지 않음(요청에 개입하지 않고 그대로 통과)
@@ -27,8 +27,10 @@
  *         '⏳ 최근 미노출' 배지·안내와 함께 가격 추이 이력 유지) 반영을 위해 캐시 버전 올림
  *  - v20: '관측 최저' 표현(기준일 12/25~ 표시) · 변동률과 원화 변동폭 병기 배지 · 골드박스 탭 안내 1줄
  *         반영을 위해 캐시 버전 올림
+ *  - v21: 상품 상세 모달 가격 바로 아래 와우 할인가·쿠폰·카드 할인 안내 1줄 + 하단 도움말에
+ *         '로켓와우 할인가·쿠폰·카드 할인은 반영되지 않습니다.' 문구 반영을 위해 캐시 버전 올림
  */
-var VERSION = 'v20';
+var VERSION = 'v21';
 var SHELL_CACHE = 'pickrank-shell-' + VERSION;
 var DATA_CACHE = 'pickrank-data-' + VERSION;
 

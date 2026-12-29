@@ -78,6 +78,9 @@
  *         가격 위치 게이지는 '관측 최저 ~ 관측 최고' + '12/25~ 관측 기준'을 보여 준다(formatSinceShort).
  *     (2) 변동 카드·모달 배지에 변동률과 원화 변동폭을 함께 표기한다(예: '▼ 3.5% · 11,180원').
  *     (3) 골드박스 탭에 매일 상품이 교체돼 가격 변동 배지는 주로 변동 탭에서 보인다는 안내 1줄.
+ * v21: API 추가 호출 0회 — 상품 상세 모달 가격 표시 바로 아래에 와우·쿠폰·카드 할인 안내 1줄.
+ *     '와우 할인가·쿠폰·카드 할인은 쿠팡에서 별도 적용될 수 있어요.' — 표시 가격(쿠팡 파트너스 API 가격)에
+ *     이런 할인이 자동 반영되지 않음을 알린다(PRICE_DISCOUNT_NOTE, #price-sheet-discount-note).
  *
  * 모드
  *   goldbox : ⚡ 골드박스 특가 (매일 오전 7:30 갱신)
@@ -114,6 +117,8 @@
   var STALE_MS = STALE_DAYS * 24 * 60 * 60 * 1000;
   var STALE_CARD_TIP = '최근 7일 이상 순위·검색에 보이지 않았어요. 쿠팡에서 재고를 확인해 주세요.';
   var STALE_MODAL_TIP = '최근 7일 이상 순위·검색에서 보이지 않았어요. 품절 여부와 가격은 쿠팡에서 직접 확인해 주세요.';
+  /* v21: 상품 상세 모달 가격 바로 아래 안내 1줄 — 쿠팡 API 가격에는 와우·쿠폰·카드 할인이 반영되지 않는다 */
+  var PRICE_DISCOUNT_NOTE = '와우 할인가·쿠폰·카드 할인은 쿠팡에서 별도 적용될 수 있어요.';
   var SENTINEL_MARGIN = '500px 0px'; // v17: 목록 하단 센티널이 이 거리 안에 들어오면 다음 배치를 준비
   var SEARCH_LIMIT_HINT = 10;
   var GOLDBOX_SCORE_BASE = 30;
@@ -935,6 +940,7 @@
     parseTimestamp: parseTimestamp,
     STALE_MS: STALE_MS,
     STALE_DAYS: STALE_DAYS,
+    PRICE_DISCOUNT_NOTE: PRICE_DISCOUNT_NOTE,
     isPriceDrop: isPriceDrop,
     isLikelyOptionShift: isLikelyOptionShift,
     OPTION_SHIFT_PCT: OPTION_SHIFT_PCT,
@@ -2678,6 +2684,10 @@
     }
 
     $('price-sheet-price').textContent = formatPrice(p.price);
+
+    /* v21: 가격 표시 바로 아래 — 와우 할인가·쿠폰·카드 할인은 쿠팡에서 별도 적용된다는 안내 1줄 */
+    var discountNote = $('price-sheet-discount-note');
+    if (discountNote) discountNote.textContent = PRICE_DISCOUNT_NOTE;
 
     var badges = $('price-sheet-badges');
     badges.textContent = '';

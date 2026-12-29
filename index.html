@@ -245,6 +245,7 @@
       <p class="seo-lead">
         쿠팡 골드박스(매일 07:30 갱신) · 쿠팡 공식 카테고리 베스트 랭킹 · 키워드 인기상품 · 가격 변동(내림·오름) 상품을 한곳에서 검색합니다.
         표시 가격은 마지막 확인 시점 기준이며, 쿠폰·특가에 따라 달라질 수 있습니다.
+        로켓와우 할인가·쿠폰·카드 할인은 반영되지 않습니다.
       </p>
 
       <details class="seo-more">
@@ -368,6 +369,7 @@
     <p class="disclosure">이 포스팅(페이지)은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     <p class="price-notice">
       가격·배송비·품절 여부는 실시간으로 변동될 수 있습니다. 표시 가격은 마지막 확인(<span id="footer-updated">–</span>) 기준이며,
+      로켓와우 할인가·쿠폰·카드 할인은 반영되지 않습니다.
       실제 구매 가격은 쿠팡 상품 페이지에서 최종 확인하세요.
     </p>
     <!-- v13: 자동 갱신 예정 시각 안내 (JS가 다음 갱신 시각을 붙인다) -->
@@ -462,6 +464,8 @@
             </div>
           </div>
         </div>
+        <!-- v21: 가격 표시 바로 아래 — 와우 할인가·쿠폰·카드 할인은 쿠팡에서 별도 적용될 수 있다는 안내 1줄 (문구는 app.js가 채운다) -->
+        <p class="price-sheet-discount-note" id="price-sheet-discount-note"></p>
         <div class="price-sheet-viewtoggle" id="price-sheet-viewtoggle" role="tablist" aria-label="가격 추이 보기 방식" hidden>
           <button type="button" class="ps-view-btn" id="price-view-daily" role="tab" data-view="daily" aria-selected="true">일별 기록</button>
           <button type="button" class="ps-view-btn" id="price-view-intraday" role="tab" data-view="intraday" aria-selected="false">최근 시간대별</button>
